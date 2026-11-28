@@ -18,7 +18,7 @@ A native SwiftUI app (iOS 17+). It talks to the same server as the website: same
 
 ## What you must do in Apple's websites (nobody else can)
 1. **App Store Connect → Agreements, Tax and Banking**: sign the *Paid Applications* agreement and add bank and tax details. Without it, subscriptions cannot be sold.
-2. **My Apps → New App**: bundle id `com.nakilab.sipaw` (create the identifier in Certificates, Identifiers and Profiles first), name SIPAW.
+2. **My Apps → New App**: bundle id `com.nakilab.sipaw.app` (create the identifier in Certificates, Identifiers and Profiles first), name SIPAW.
 3. **Subscriptions**: create a group "SIPAW Plus" and one auto-renewable subscription with product id **`com.nakilab.sipaw.plus.monthly`**, duration 1 month, a price (Apple converts it to every country's currency; pick the CAD 19.99 tier or one above it to cover Apple's 15% to 30%). Add a display name, description and a review screenshot of the Plus screen.
 4. **Small Business Program**: apply, so Apple keeps 15% instead of 30%.
 5. **App Information → App Store Server Notifications**: set the Production URL (and Sandbox URL) to `https://sipaw.nakilab.com/api/apple/notify.php`, version 2.

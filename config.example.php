@@ -103,7 +103,7 @@ return [
     ],
     // Plus bought inside the iPhone app (Apple In-App Purchase). The defaults are right unless you pick other ids in App Store Connect.
     'apple' => [
-        'bundle_id' => 'com.nakilab.sipaw',
+        'bundle_id' => 'com.nakilab.sipaw.app',
         'product_ids' => ['com.nakilab.sipaw.plus.monthly'],
         // 'account_secret' => '',            // optional: any long random text; falls back to cron_secret
     ],
