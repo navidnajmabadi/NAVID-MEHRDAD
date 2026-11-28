@@ -29,7 +29,7 @@ function rrp_apple_cfg(): array
     $c = rrp_config_ready() ? (rrp_load_config()['apple'] ?? []) : [];
     $products = array_values(array_filter(array_map('trim', (array) ($c['product_ids'] ?? ['com.nakilab.sipaw.plus.monthly']))));
     return [
-        'bundle_id' => trim((string) ($c['bundle_id'] ?? 'com.nakilab.sipaw')),
+        'bundle_id' => trim((string) ($c['bundle_id'] ?? 'com.nakilab.sipaw.app')),
         'product_ids' => $products,
         'root_sha256' => strtolower(trim((string) ($c['root_sha256'] ?? RRP_APPLE_ROOT_G3_SHA256))),
         'secret' => (string) ($c['account_secret'] ?? (rrp_config_ready() ? (rrp_load_config()['cron_secret'] ?? '') : '')),
