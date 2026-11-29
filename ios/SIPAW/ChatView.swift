@@ -29,6 +29,7 @@ struct ChatView: View {
                     ScrollView {
                         LazyVStack(spacing: 8) {
                             if !loaded { ProgressView().padding(.top, 40) }
+                            if loaded && messages.isEmpty { hello }
                             ForEach(messages) { m in bubble(m).id(m.id) }
                             if sending { typing }
                         }
@@ -41,10 +42,14 @@ struct ChatView: View {
                 if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(.red).padding(.horizontal, 12) }
                 composer
             }
-            .navigationTitle(petName.isEmpty ? "SIPO" : "SIPO · \(petName)")
-            .navigationBarTitleDisplayMode(.inline)
+            .background(Theme.bg.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) { header }
+            .toolbar(.hidden, for: .navigationBar)
         }
-        .task { await load() }
+        .task {
+            await load()
+            await greet()
+        }
         .onReceive(poll) { _ in Task { await refresh() } }
         .onChange(of: picked) { _, item in
             guard let item else { return }
@@ -56,9 +61,9 @@ struct ChatView: View {
         VStack(alignment: m.fromMe ? .trailing : .leading, spacing: 6) {
             Text(m.body)
                 .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(m.fromMe ? Color.accentColor : Color(.secondarySystemBackground))
-                .foregroundStyle(m.fromMe ? Color.white : Color.primary)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .background(m.fromMe ? Theme.blue : Theme.panel, in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(m.fromMe ? Color.clear : Theme.line))
+                .foregroundStyle(m.fromMe ? Color.white : Theme.text)
                 .frame(maxWidth: 300, alignment: m.fromMe ? .trailing : .leading)
             if !m.fromMe, m.id == messages.last?.id, !m.choices.isEmpty {
                 FlowButtons(items: m.choices) { c in Task { await send(c) } }
@@ -68,7 +73,38 @@ struct ChatView: View {
     }
 
     private var typing: some View {
-        HStack { ProgressView(); Text("SIPO is thinking…").font(.footnote).foregroundStyle(.secondary); Spacer() }.padding(.horizontal, 6)
+        HStack(spacing: 10) {
+            Image("SipoListening").resizable().scaledToFit().frame(width: 44, height: 44)
+            ProgressView()
+            Text("SIPO is thinking…").font(.footnote).foregroundStyle(Theme.sub)
+            Spacer()
+        }.padding(.horizontal, 6)
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Image("SipoIdle").resizable().scaledToFit().frame(width: 46, height: 46)
+                .background(Theme.raised, in: Circle()).clipShape(Circle()).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("SIPO").font(.title3.weight(.heavy))
+                Text(petName.isEmpty ? "Your pet's companion" : "Looking after \(petName)").font(.footnote).foregroundStyle(Theme.sub)
+            }
+            Spacer()
+            Wordmark(width: 62)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(Theme.bg)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private var hello: some View {
+        VStack(spacing: 12) {
+            Image("SipoHappy").resizable().scaledToFit().frame(width: 190)
+            Text("Hi, I’m SIPO 👋").font(.title2.weight(.heavy))
+            Text("Tell me what happened with \(petName.isEmpty ? "your pet" : petName), or ask what is due.")
+                .multilineTextAlignment(.center).foregroundStyle(Theme.sub)
+        }
+        .padding(.top, 40).padding(.horizontal, 24)
     }
 
     private var composer: some View {
@@ -79,15 +115,15 @@ struct ChatView: View {
             .accessibilityLabel("Send a photo, for example lab results")
             TextField("Tell SIPO about \(petName.isEmpty ? "your pet" : petName)…", text: $text, axis: .vertical)
                 .lineLimit(1...4)
-                .padding(10).overlay(Rectangle().stroke(.separator))
+                .fieldBox()
             Button { Task { await send(text) } } label: {
-                Image(systemName: "arrow.up").font(.headline).foregroundStyle(.white).frame(width: 40, height: 40).background(Color.accentColor)
+                Image(systemName: "arrow.up").font(.headline).foregroundStyle(.white).frame(width: 44, height: 44).background(Theme.blue, in: Circle())
             }
             .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityLabel("Send")
         }
         .padding(10)
-        .background(.bar)
+        .background(Theme.bg)
     }
 
     // MARK: server
@@ -108,6 +144,14 @@ struct ChatView: View {
             petName = ((t["pet"] as? [String: Any])?["name"] as? String) ?? ""
         }
         messages = present(r.json["messages"] as? [[String: Any]] ?? [])
+    }
+
+    private func greet() async {
+        guard threadId > 0 else { return }
+        sending = true
+        _ = try? await api.request("api/si/greet.php", method: "POST", body: ["thread_id": threadId])
+        sending = false
+        await refresh()
     }
 
     private func refresh() async {
@@ -155,7 +199,8 @@ struct FlowButtons: View {
                 Button(c) { tap(c) }
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .overlay(Rectangle().stroke(Color.accentColor))
+                    .background(Theme.panel, in: Capsule())
+                    .overlay(Capsule().stroke(Theme.blue))
             }
         }
     }
