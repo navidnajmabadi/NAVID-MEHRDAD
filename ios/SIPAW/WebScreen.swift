@@ -10,6 +10,7 @@ struct WebScreen: View {
 
     var body: some View {
         WebContainer(url: api.url(path))
+            .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(title ?? "")
             .navigationBarTitleDisplayMode(.inline)
     }

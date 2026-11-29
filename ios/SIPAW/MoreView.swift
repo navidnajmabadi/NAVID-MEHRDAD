@@ -7,6 +7,15 @@ struct MoreView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    HStack(spacing: 14) {
+                        Image("SipoHappy").resizable().scaledToFit().frame(width: 72, height: 72)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Wordmark(width: 82)
+                            Text(api.name.isEmpty ? "Your pet’s companion" : "Hi, \(api.name)").font(.headline)
+                        }
+                    }
+                }
                 Section("Your plan") {
                     NavigationLink { PlusView() } label: {
                         HStack {
@@ -30,6 +39,8 @@ struct MoreView: View {
                     Button(role: .destructive) { Task { await api.logout() } } label: { Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right") }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("More")
         }
     }
@@ -48,6 +59,7 @@ struct PlusView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                Image("SipoHappy").resizable().scaledToFit().frame(width: 140).frame(maxWidth: .infinity)
                 Text("SIPAW Plus").font(.largeTitle.bold())
                 Text("Everything in SIPAW for your pets: SIPO without limits, up to 3 pets, health and lab results, routines, walks, vet links and Lost pet alerts.").foregroundStyle(.secondary)
 
@@ -66,7 +78,7 @@ struct PlusView: View {
                     }
                     Button { Task { await store.buy() } } label: {
                         HStack { if store.busy { ProgressView().tint(.white) }; Text(api.paidPlus ? "Extend with Apple" : "Subscribe").bold() }
-                            .frame(maxWidth: .infinity, minHeight: 52).background(Color.accentColor).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 52).background(Theme.blue, in: Capsule()).foregroundStyle(.white)
                     }.disabled(store.busy)
                 } else if store.message.isEmpty {
                     ProgressView()
@@ -86,6 +98,7 @@ struct PlusView: View {
             }
             .padding(20)
         }
+        .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .task { if store.product == nil { await store.loadProduct() } }
     }

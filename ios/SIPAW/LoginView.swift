@@ -8,25 +8,31 @@ struct LoginView: View {
     @State private var error = ""
     @State private var showSignup = false
     @State private var showForgot = false
+    @FocusState private var typing: Bool
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("SI PAW").font(.system(size: 44, weight: .heavy)).foregroundStyle(Color.accentColor).padding(.top, 40)
+                Wordmark(width: 120).padding(.top, 12)
+                if !typing {   // make room for the keyboard
+                    Image("SipoWave").resizable().scaledToFit().frame(height: 190).frame(maxWidth: .infinity).accessibilityLabel("SIPO waving")
+                }
                 Text("Welcome back").font(.title.bold())
-                Text("SIPO has been keeping an eye on things. Sign in to catch up.").foregroundStyle(.secondary)
+                Text("SIPO has been keeping an eye on things. Log in to catch up.").foregroundStyle(Theme.sub)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Email").font(.footnote.weight(.semibold))
                     TextField("you@example.com", text: $email)
                         .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(12).overlay(Rectangle().stroke(.separator))
+                        .focused($typing)
+                        .fieldBox()
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Password").font(.footnote.weight(.semibold))
                     SecureField("Password", text: $password)
                         .textContentType(.password)
-                        .padding(12).overlay(Rectangle().stroke(.separator))
+                        .focused($typing)
+                        .fieldBox()
                 }
                 if !error.isEmpty { Text(error).foregroundStyle(.red).font(.footnote) }
 
@@ -35,7 +41,7 @@ struct LoginView: View {
                 } label: {
                     HStack { if busy { ProgressView().tint(.white) }; Text("Log in").bold() }
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Color.accentColor).foregroundStyle(.white)
+                        .background(Theme.blue, in: Capsule()).foregroundStyle(.white)
                 }
                 .disabled(busy || email.isEmpty || password.isEmpty)
 
@@ -46,7 +52,11 @@ struct LoginView: View {
                 }.font(.footnote)
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .animation(.easeOut(duration: 0.2), value: typing)
+        .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showSignup) { SafariSheet(url: api.url("signup.php")) }
         .sheet(isPresented: $showForgot) { SafariSheet(url: api.url("forgot-password.php")) }
     }

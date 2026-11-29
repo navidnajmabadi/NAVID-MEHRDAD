@@ -8,6 +8,9 @@ struct SIPAWApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .fontDesign(.rounded)
+                .tint(Theme.blue)
+                .preferredColorScheme(.light)
                 .environmentObject(api)
                 .environmentObject(store)
                 .task {
@@ -26,7 +29,13 @@ struct RootView: View {
 
     var body: some View {
         if !api.checked {
-            ProgressView().controlSize(.large)
+            VStack(spacing: 18) {
+                Image("SipoHappy").resizable().scaledToFit().frame(width: 160)
+                Wordmark(width: 130)
+                ProgressView()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.bg.ignoresSafeArea())
         } else if api.loggedIn {
             MainTabs()
         } else {
