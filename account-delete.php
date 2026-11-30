@@ -12,7 +12,7 @@ $done = false;
 if ($ownerId && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null)) {
     if (trim((string) ($_POST['confirm'] ?? '')) !== 'DELETE') {
         $error = 'Type DELETE in capitals to confirm.';
-    } elseif (rrp_account_delete($ownerId)) {
+    } elseif (rrp_leave_feedback_save($ownerId, (array) ($_POST['reason'] ?? []), (string) ($_POST['note'] ?? '')) !== null && rrp_account_delete($ownerId)) {
         rrp_logout();
         $done = true;
     } else {
@@ -33,12 +33,23 @@ rrp_layout_head('Delete account — SIPAW', ['body_class' => 'page-auth']);
     <p class="sub">This link is not valid any more (it works for 30 minutes and stops if the password changed). Ask for a new one in Settings → Danger zone.</p>
     <a class="btn outline" href="settings.php">Open Settings</a>
   <?php else: ?>
-    <h1 style="color:#e5484d">Delete your account?</h1>
-    <p class="sub">Your profile, every pet, chats with SIPO, health records, routines, posts and paw coins will be removed for good. This cannot be undone.</p>
+    <div class="leave-head">
+      <img src="<?= rrp_h(rrp_asset('assets/mascot/v2/sad-still.webp')) ?>" alt="Sad SIPO" width="110" height="110" />
+      <div><h1 style="color:#e5484d;margin:0">I’m sad to see you go</h1><p class="sub" style="margin:4px 0 0">Could you tell me why? It helps us make SIPAW better.</p></div>
+    </div>
     <?php if ($error): ?><div class="flash flash-error" role="alert"><?= rrp_h($error) ?></div><?php endif; ?>
     <form method="post" class="stack" style="gap:10px">
       <input type="hidden" name="csrf" value="<?= rrp_h(rrp_csrf_token()) ?>" />
       <input type="hidden" name="t" value="<?= rrp_h($token) ?>" />
+      <fieldset class="leave-reasons">
+        <legend>Why are you leaving? <small>(optional)</small></legend>
+        <?php foreach (RRP_LEAVE_REASONS as $k => $label): ?>
+          <label><input type="checkbox" name="reason[]" value="<?= rrp_h($k) ?>" /> <?= rrp_h($label) ?></label>
+        <?php endforeach; ?>
+      </fieldset>
+      <label for="leaveNote">Anything else? <small>(optional)</small></label>
+      <textarea id="leaveNote" name="note" maxlength="600" rows="3"></textarea>
+      <p class="sub">Your profile, every pet, chats with SIPO, health records, routines, posts and paw coins will be removed for good. This cannot be undone.</p>
       <label for="confirm">Type <b>DELETE</b> to confirm</label>
       <input id="confirm" name="confirm" autocomplete="off" autocapitalize="characters" required style="min-height:44px" />
       <button class="btn" type="submit" style="background:#e5484d;border-color:#e5484d;color:#fff">Delete my account forever</button>

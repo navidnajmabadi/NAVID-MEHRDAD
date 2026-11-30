@@ -1,0 +1,92 @@
+/* Option B "Playful pet" (approved by Navid): pet card with ears, full-body SIPO in each part, paw trails,
+   priorities first on Health, paw-print loading, SIPO waving at log out, sad SIPO when deleting. Loaded after skins.css. */
+
+/* Paw trail watermark behind every app page */
+.app-main{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23C8763A' fill-opacity='.07'%3E%3Cg transform='translate(40 190) rotate(-25)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-9' cy='-4' r='3.5'/%3E%3Ccircle cx='-3' cy='-9' r='3.5'/%3E%3Ccircle cx='4' cy='-9' r='3.5'/%3E%3Ccircle cx='10' cy='-4' r='3.5'/%3E%3C/g%3E%3Cg transform='translate(110 130) rotate(-5)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-9' cy='-4' r='3.5'/%3E%3Ccircle cx='-3' cy='-9' r='3.5'/%3E%3Ccircle cx='4' cy='-9' r='3.5'/%3E%3Ccircle cx='10' cy='-4' r='3.5'/%3E%3C/g%3E%3Cg transform='translate(180 60) rotate(20)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-9' cy='-4' r='3.5'/%3E%3Ccircle cx='-3' cy='-9' r='3.5'/%3E%3Ccircle cx='4' cy='-9' r='3.5'/%3E%3Ccircle cx='10' cy='-4' r='3.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat;background-size:220px}
+
+/* Menu button: a friendly rounded square, top left */
+.menu-btn{border:2px solid var(--text);border-radius:14px;background:var(--panel,#fff);width:44px;height:44px}
+
+/* Pet card with two little ears */
+.home2-hero.has-ears{position:relative;margin-top:22px;border:2.5px solid var(--text);overflow:visible}
+.home2-hero.has-ears::before,.home2-hero.has-ears::after{content:"";position:absolute;top:-24px;width:44px;height:30px;background:var(--panel,#fff);border:2.5px solid var(--text);border-bottom:0;border-radius:4px 30px 0 0;transform:skewX(-14deg);z-index:0}
+.home2-hero.has-ears::before{left:34px}
+.home2-hero.has-ears::after{right:34px;border-radius:30px 4px 0 0;transform:skewX(14deg)}
+.home2-hero.has-ears>*{position:relative;z-index:1}
+/* The photo is the button: tap to change it (one standard sheet) */
+button.home2-photo{position:relative;border:0;padding:0;cursor:pointer;overflow:visible}
+button.home2-photo>img,button.home2-photo>svg{border-radius:inherit}
+button.home2-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.home2-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;border:3px solid var(--panel,#fff);display:grid;place-items:center}
+.home2-cam svg{width:16px;height:16px}
+button.home2-photo:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.home2-actions{display:flex}
+.home2-actions .btn{flex:1}
+
+/* Standard photo sheet */
+.photo-sheet{border:0;padding:8px;width:min(420px,calc(100vw - 24px));margin:auto auto 12px;border-radius:22px;background:transparent;display:none;flex-direction:column;gap:0}
+.photo-sheet[open]{display:flex}
+.photo-sheet::backdrop{background:rgba(20,14,9,.45)}
+.photo-sheet-title{margin:0;padding:12px;text-align:center;font-size:13px;color:var(--sub);background:var(--panel,#fff);border-radius:16px 16px 0 0}
+.photo-sheet .photo-sheet-btn,.photo-sheet label.photo-sheet-btn{display:flex;width:100%;box-sizing:border-box;text-transform:none;letter-spacing:0;align-items:center;justify-content:center;min-height:54px;margin:0;border:0;border-radius:0;background:var(--panel,#fff);color:var(--blue);font:700 17px/1 var(--f-body,inherit);cursor:pointer;border-top:1px solid var(--line)}
+.photo-sheet .is-danger{color:#d93036}
+.photo-sheet .is-cancel{margin-top:10px;border-radius:16px;border:0;font-weight:800}
+.photo-sheet .photo-sheet-btn:not(.is-cancel):last-of-type,.photo-sheet .photo-sheet-btn:nth-last-child(2){border-radius:0 0 16px 16px}
+
+/* Home tiles: SIPO dressed for each part */
+.home2-tiles.has-sipo a{align-items:center;text-align:center;border:0;border-radius:var(--r-lg,22px);padding:10px 10px 14px;gap:0}
+.home2-tiles.has-sipo img{width:84px;height:84px;object-fit:contain;margin-bottom:2px;transition:transform .15s ease}
+.home2-tiles.has-sipo a:hover img{transform:translateY(-2px) rotate(-2deg)}
+.home2-tiles.has-sipo .t-health{background:#E6EEFF}
+.home2-tiles.has-sipo .t-routines{background:#FFE2C2}
+.home2-tiles.has-sipo .t-money{background:#DDF5EA}
+.home2-tiles.has-sipo .t-lost{background:#FFE2DC}
+.home2-tiles.has-sipo .is-lost{outline:2.5px solid #e5484d}
+@media (prefers-reduced-motion:reduce){.home2-tiles.has-sipo a:hover img{transform:none}}
+
+/* Side menu: full-body SIPO icons */
+.side-menu li a img.side-role{width:40px;height:40px;object-fit:contain}
+
+/* Floating SIPO of the page */
+.sipo-fab.is-role img{object-fit:contain;background:#E6EEFF;padding:2px}
+
+/* Health: what needs a look first, the rest as small chips */
+.hd-first{background:var(--panel,#fff);border-radius:var(--r-lg,22px);padding:14px 16px}
+.hd-first .label{margin:0 0 6px}
+.hd-first ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hd-first-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;color:inherit;text-decoration:none}
+.hd-first-row.is-bad{background:#FFE2DC}
+.hd-first-row.is-warn{background:#FFF1D6}
+.hd-first-row .dot{width:10px;height:10px;border-radius:50%;flex:none;background:#e5484d}
+.hd-first-row.is-warn .dot{background:#f5a524}
+.hd-first-txt{display:flex;flex-direction:column;min-width:0}
+.hd-first-txt b{font-size:16px}
+.hd-first-txt small{font-size:13px;color:var(--sub)}
+.hd-allgood{margin:0;padding:12px 16px;border-radius:var(--r-lg,22px);background:#DDF5EA;font-weight:700}
+.hd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hd-chip{padding:8px 12px;border-radius:14px;background:var(--panel,#fff);font-size:14px;color:inherit;text-decoration:none}
+.hd-chip b{font-size:14px}
+
+/* Paw prints walking: the loading sign */
+@keyframes pawstep{0%,8%{opacity:0;transform:scale(.6)}16%,60%{opacity:1;transform:scale(1)}80%,100%{opacity:0}}
+.paw-trail{width:180px;height:118px}
+.paw-trail .pw{fill:#C8763A;opacity:0;animation:pawstep 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.paw-trail .pw2{animation-delay:.3s}.paw-trail .pw3{animation-delay:.6s}.paw-trail .pw4{animation-delay:.9s}.paw-trail .pw5{animation-delay:1.2s}.paw-trail .pw6{animation-delay:1.5s}
+.paw-load{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);font-weight:800;color:var(--sub)}
+.paw-load[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.paw-trail .pw{animation:none;opacity:1}}
+
+/* Log out: SIPO waves goodbye */
+.bye{max-width:420px;margin:0 auto;min-height:100vh;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.bye-sipo{width:min(56vw,220px);height:auto}
+.bye h1{margin:0;font-size:26px}
+.bye .sub{margin:0 0 8px}
+.bye .btn,.bye form{width:100%}
+
+/* Delete account: sad SIPO and why */
+.leave-head{display:flex;align-items:center;gap:12px}
+.leave-head img{flex:none;width:96px;height:96px;object-fit:contain}
+.leave-reasons{border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.leave-reasons legend{font-weight:800;padding:0 4px}
+.leave-reasons label{display:flex;align-items:center;gap:10px;min-height:36px}
+.leave-reasons input{width:20px;height:20px}

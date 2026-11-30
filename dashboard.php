@@ -141,14 +141,16 @@ rrp_app_start(['nav' => 'settings']);
       <a class="btn primary" href="si-chat.php?new=1">Add my pet with SIPO</a>
     </section>
   <?php else: ?>
-    <section class="care-card home2-hero">
-      <div class="home2-photo">
-        <?php if (!empty($active['image_path'])): ?>
-          <img src="<?= rrp_h($active['image_path']) ?>" alt="<?= rrp_h($active['name']) ?>" />
+    <section class="care-card home2-hero has-ears">
+      <?php $hasPhoto = !empty($active['image_path']); ?>
+      <button type="button" class="home2-photo" data-photo-sheet aria-haspopup="dialog" aria-label="<?= $hasPhoto ? 'Change ' . rrp_h($active['name']) . '’s photo' : 'Add a photo of ' . rrp_h($active['name']) ?>">
+        <?php if ($hasPhoto): ?>
+          <img src="<?= rrp_h($active['image_path']) ?>" alt="" />
         <?php else: ?>
           <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#<?= ($active['type'] ?? '') === 'cat' ? 'pet-cat' : 'pet-dog' ?>"/></svg>
         <?php endif; ?>
-      </div>
+        <span class="home2-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>
+      </button>
       <div class="home2-info">
         <h2><?= rrp_h($active['name']) ?></h2>
         <p class="sub"><?= rrp_h(rrp_pet_type_label($active)) ?><?= $active['breed'] ? ' · ' . rrp_h($active['breed']) : '' ?><?= $age ? ' · ' . rrp_h($age) : '' ?></p>
@@ -160,21 +162,39 @@ rrp_app_start(['nav' => 'settings']);
       </div>
       <div class="home2-actions">
         <a class="btn outline" href="pet-profile.php?id=<?= (int) $activeId ?>">Profile</a>
-        <form method="post" enctype="multipart/form-data" class="home2-photo-form">
-          <input type="hidden" name="csrf" value="<?= rrp_h(rrp_csrf_token()) ?>" /><input type="hidden" name="action" value="pet_photo" /><input type="hidden" name="pet_id" value="<?= (int) $activeId ?>" />
-          <label class="btn outline" for="petPhoto"><?= !empty($active['image_path']) ? 'Change photo' : 'Add photo' ?></label>
-          <input id="petPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-crop hidden />
-          <?php if (!empty($active['image_path'])): ?><button class="btn outline" type="button" data-crop-adjust="petPhoto" data-src="<?= rrp_h($active['image_path']) ?>">Adjust</button><button class="btn outline" type="submit" name="remove" value="1">Remove</button><?php endif; ?>
-        </form>
       </div>
+      <form method="post" enctype="multipart/form-data" id="petPhotoForm" hidden>
+        <input type="hidden" name="csrf" value="<?= rrp_h(rrp_csrf_token()) ?>" /><input type="hidden" name="action" value="pet_photo" /><input type="hidden" name="pet_id" value="<?= (int) $activeId ?>" />
+        <input id="petPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-crop hidden />
+      </form>
     </section>
 
+    <?php /* Tap the photo: one standard sheet, like any app (take or choose a photo, adjust, remove). */ ?>
+    <dialog class="photo-sheet" id="photoSheet" aria-labelledby="photoSheetTitle">
+      <p class="photo-sheet-title" id="photoSheetTitle"><?= rrp_h($active['name']) ?>’s photo</p>
+      <label class="photo-sheet-btn" for="petPhoto"><?= $hasPhoto ? 'Choose a new photo' : 'Take or choose a photo' ?></label>
+      <?php if ($hasPhoto): ?>
+        <button type="button" class="photo-sheet-btn" data-crop-adjust="petPhoto" data-src="<?= rrp_h($active['image_path']) ?>">Adjust this photo</button>
+        <button type="submit" class="photo-sheet-btn is-danger" form="petPhotoForm" name="remove" value="1">Remove photo</button>
+      <?php endif; ?>
+      <button type="button" class="photo-sheet-btn is-cancel" data-sheet-close>Cancel</button>
+    </dialog>
+    <script>
+    (function () {
+      var sheet = document.getElementById('photoSheet'), file = document.getElementById('petPhoto');
+      document.querySelector('[data-photo-sheet]').addEventListener('click', function () { sheet.showModal ? sheet.showModal() : sheet.setAttribute('open', ''); });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target.closest('[data-sheet-close],[data-crop-adjust],label')) sheet.close(); });
+      // The crop step fills the file input, then the form is sent.
+      file.addEventListener('change', function () { if (file.files && file.files.length && !file.hasAttribute('data-crop')) file.form.submit(); });
+    })();
+    </script>
 
-    <nav class="home2-tiles" aria-label="Sections">
-      <a href="care.php"><svg aria-hidden="true"><use href="#i-heart"/></svg><b>Health</b><small>Vaccines, labs, weight</small></a>
-      <a href="routines.php"><svg aria-hidden="true"><use href="#i-routine"/></svg><b>Routines</b><small>What is due</small></a>
-      <a href="finance.php"><svg aria-hidden="true"><use href="#i-doc"/></svg><b>Expenses</b><small>What you spend</small></a>
-      <a href="lost.php" class="<?= $lostOpen ? 'is-lost' : '' ?>"><svg aria-hidden="true"><use href="#i-lost"/></svg><b>Lost pet</b><small><?= $lostOpen ? 'Lost mode is on' : 'One tap to start' ?></small></a>
+
+    <nav class="home2-tiles has-sipo" aria-label="Sections">
+      <a href="care.php" class="t-health"><img src="<?= rrp_h(rrp_sipo_role_url('doctor')) ?>" alt="" width="84" height="84" /><b>Health</b><small>Vaccines, labs, weight</small></a>
+      <a href="routines.php" class="t-routines"><img src="<?= rrp_h(rrp_sipo_role_url('plain')) ?>" alt="" width="84" height="84" /><b>Routines</b><small>What is due</small></a>
+      <a href="finance.php" class="t-money"><img src="<?= rrp_h(rrp_sipo_role_url('accountant')) ?>" alt="" width="84" height="84" /><b>Expenses</b><small>What you spend</small></a>
+      <a href="lost.php" class="t-lost<?= $lostOpen ? ' is-lost' : '' ?>"><img src="<?= rrp_h(rrp_sipo_role_url('police')) ?>" alt="" width="84" height="84" /><b>Lost pet</b><small><?= $lostOpen ? 'Lost mode is on' : 'One tap to start' ?></small></a>
     </nav>
 
     <section class="care-card">

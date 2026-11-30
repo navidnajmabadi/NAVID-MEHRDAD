@@ -46,13 +46,7 @@ rrp_app_start(['nav' => false]);
       <img class="wel-sipo" src="<?= rrp_h(rrp_asset('assets/mascot/v2/fullbody.webp')) ?>" alt="SIPO waving" width="285" height="380" />
       <div class="wel-bubble">
         <h1>Hi, I’m SIPO 👋</h1>
-        <p>I’m a soft-hearted helper whose whole job is keeping your pet healthy and happy.</p>
-        <ul>
-          <li><b>I remember everything</b>: vaccines, meals, walks, vet notes.</li>
-          <li><b>I remind you</b> before something is due, so nothing slips.</li>
-          <li><b>I read lab reports</b> and tell you what looks different.</li>
-          <li><b>I’m always one tap away</b>, if you ever worry.</li>
-        </ul>
+        <p>I help you keep your pet healthy and happy: I remember everything and remind you before anything is due.</p>
       </div>
       <button class="btn primary" type="button" data-next>Nice to meet you</button>
     </section>

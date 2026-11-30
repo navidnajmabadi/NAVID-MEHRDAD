@@ -75,7 +75,7 @@ struct ChatView: View {
     private var typing: some View {
         HStack(spacing: 10) {
             Image("SipoListening").resizable().scaledToFit().frame(width: 44, height: 44)
-            ProgressView()
+            PawTrail(size: 60)
             Text("SIPO is thinking…").font(.footnote).foregroundStyle(Theme.sub)
             Spacer()
         }.padding(.horizontal, 6)

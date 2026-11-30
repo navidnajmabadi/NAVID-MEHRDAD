@@ -110,6 +110,7 @@ function rrp_layout_head(string $title, array $opts = []): void
 <?php if ($skinFonts): ?><link href="https://fonts.googleapis.com/css2?family=<?= rrp_h($skinFonts) ?>&display=swap" rel="stylesheet" media="print" onload="this.media='all'" /><?php endif; ?>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/logout.php*","/dev-tools.php*","/account-delete.php*","/api/*","/cron/*","/admin/*"]}}]},"eagerness":"conservative"}]}</script>
 <link rel="stylesheet" href="<?= rrp_h(rrp_asset('assets/css/skins.css', true)) ?>" />
+<link rel="stylesheet" href="<?= rrp_h(rrp_asset('assets/css/pet-theme.css', true)) ?>" />
 <meta name="rrp-sw" content="<?= rrp_h(rrp_asset('sw.js')) ?>" />
 <meta name="rrp-push-vapid" content="<?= rrp_h(rrp_asset('api/push-vapid.php')) ?>" />
 <meta name="rrp-push-subscribe" content="<?= rrp_h(rrp_asset('api/push-subscribe.php')) ?>" />
@@ -195,6 +196,9 @@ function rrp_app_end(array $opts = []): void
 /** Add to Home Screen ask (assets/js/install.js decides when/if it shows). */
 function rrp_install_sheet(): void
 {
+    if (function_exists('rrp_is_ios_app') && rrp_is_ios_app()) {
+        return; // they already installed the app
+    }
     ?>
 <div class="a2hs" id="a2hs" role="dialog" aria-labelledby="a2hsText" hidden>
   <img src="<?= rrp_h(rrp_asset('assets/icons/icon-192.png', true)) ?>" alt="" width="44" height="44" />
@@ -229,6 +233,30 @@ function rrp_sipo_ask_topic_for_page(): ?string
     return $map[basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''))] ?? null;
 }
 
+/**
+ * SIPO dressed for each part of SIPAW (full body, assets/mascot/roles/<role>.webp): the menu icons and the floating
+ * button of that page. SIPO chat keeps the moving SIPO.
+ */
+const RRP_SIPO_ROLES = [
+    'dashboard.php' => 'home', 'care.php' => 'doctor', 'health-care.php' => 'doctor', 'health.php' => 'doctor',
+    'routines.php' => 'plain', 'daily.php' => 'plain', 'walk.php' => 'plain', 'wellness.php' => 'doctor',
+    'lost.php' => 'police', 'lost-alert.php' => 'police', 'finance.php' => 'accountant',
+    'billing.php' => 'coin', 'plus.php' => 'coin', 'invoice.php' => 'coin', 'rewards.php' => 'coin',
+    'settings.php' => 'helmet', 'account.php' => 'helmet', 'area.php' => 'helmet', 'alerts.php' => 'helmet', 'support.php' => 'helmet',
+    'tour.php' => 'waiter', 'forum.php' => 'plain',
+];
+
+function rrp_sipo_role(?string $page = null): ?string
+{
+    $page = basename(strtok((string) ($page ?? ($_SERVER['SCRIPT_NAME'] ?? '')), '?') ?: '');
+    return RRP_SIPO_ROLES[$page] ?? null;
+}
+
+function rrp_sipo_role_url(string $role): string
+{
+    return rrp_asset('assets/mascot/roles/' . $role . '.webp', true);
+}
+
 function rrp_sipo_fab(string $active): void
 {
     if ($active === 'chat') {
@@ -240,8 +268,9 @@ function rrp_sipo_fab(string $active): void
     if ($me && rrp_access_expired($me)) {
         $href = 'billing.php?trial=ended'; // after the trial, Ask SIPO only opens the Billing page
     }
-    $mascot = rrp_asset('assets/mascot/v2/idle-s.webp');
-    echo '<a class="sipo-fab" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
+    $role = rrp_sipo_role();
+    $mascot = $role ? rrp_sipo_role_url($role) : rrp_asset('assets/mascot/v2/idle-s.webp');
+    echo '<a class="sipo-fab' . ($role ? ' is-role' : '') . '" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
 }
 
 /**
@@ -332,7 +361,7 @@ function rrp_side_menu(string $active, int $unread, bool $lostActive): void
   <ul role="list">
     <?php foreach ($items as [$href, $label, $sub, $icon]): $cur = $page === $href; ?>
       <li><a href="<?= rrp_h($href) ?>" class="<?= $href === 'si-chat.php' ? 'is-sipo ' : '' ?><?= $href === 'lost.php' ? 'is-lost ' : '' ?>"<?= $cur ? ' aria-current="page"' : '' ?>>
-        <?php if ($icon === null): ?><img src="<?= rrp_h($mascot) ?>" alt="" width="36" height="36" /><?php else: ?><svg aria-hidden="true"><use href="#<?= rrp_h($icon) ?>"/></svg><?php endif; ?>
+        <?php $role = rrp_sipo_role($href); if ($icon === null): ?><img src="<?= rrp_h($mascot) ?>" alt="" width="36" height="36" /><?php elseif ($role): ?><img class="side-role" src="<?= rrp_h(rrp_sipo_role_url($role)) ?>" alt="" width="40" height="40" loading="lazy" /><?php else: ?><svg aria-hidden="true"><use href="#<?= rrp_h($icon) ?>"/></svg><?php endif; ?>
         <span><b><?= rrp_h($label) ?></b><small><?= rrp_h($sub) ?></small></span>
       </a></li>
     <?php endforeach; ?>
@@ -439,6 +468,8 @@ function rrp_layout_foot(array $opts = []): void
 <script src="<?= rrp_h(rrp_asset('assets/js/photo-crop.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/bell.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/error-report.js', true)) ?>" defer></script>
+<div class="paw-load" id="pawLoad" hidden role="status" aria-live="polite"><?php rrp_paw_trail(); ?><span>SIPO is fetching it…</span></div>
+<script src="<?= rrp_h(rrp_asset('assets/js/paw-loader.js', true)) ?>" defer></script>
 <?php foreach ($scripts as $src): ?>
 <script src="<?= rrp_h(str_starts_with($src, 'http') || str_starts_with($src, '//') ? $src : rrp_asset($src, true)) ?>"<?= str_contains($src, 'cdn') && !str_contains($src, 'squarecdn') ? ' crossorigin="anonymous"' : '' ?>></script>
 <?php endforeach; ?>
@@ -472,4 +503,16 @@ function rrp_render_flash(): void
     }
     $cls = $flash['type'] === 'error' ? 'flash flash-error' : 'flash flash-ok';
     echo '<div class="' . $cls . '" role="status">' . rrp_h($flash['message']) . '</div>';
+}
+
+/** Six paw prints that appear one after another: the loading sign everywhere (still for reduced motion). */
+function rrp_paw_trail(string $class = ''): void
+{
+    $paw = '<ellipse cx="0" cy="8" rx="11" ry="9"/><circle cx="-11" cy="-5" r="4.5"/><circle cx="-4" cy="-11" r="4.5"/><circle cx="5" cy="-11" r="4.5"/><circle cx="12" cy="-5" r="4.5"/>';
+    $steps = [[30, 140, -30], [75, 110, -20], [115, 128, -5], [155, 90, 10], [195, 105, 20], [232, 60, 30]];
+    echo '<svg class="paw-trail ' . rrp_h($class) . '" viewBox="0 0 260 170" aria-hidden="true"><g>';
+    foreach ($steps as $i => [$x, $y, $r]) {
+        echo '<g class="pw pw' . ($i + 1) . '" transform="translate(' . $x . ' ' . $y . ') rotate(' . $r . ')">' . $paw . '</g>';
+    }
+    echo '</g></svg>';
 }

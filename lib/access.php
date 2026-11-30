@@ -210,3 +210,35 @@ function rrp_access_gate(array $owner, bool $api): void
     }
     rrp_redirect('billing.php?trial=ended');
 }
+
+/** Reasons people can tick when they delete their account (Admin → Why people left). */
+const RRP_LEAVE_REASONS = [
+    'price' => 'It is too expensive',
+    'not_using' => 'I don’t use it enough',
+    'broken' => 'Something didn’t work',
+    'privacy' => 'I worry about my data',
+    'pet_passed' => 'My pet passed away',
+    'other_app' => 'I use another app',
+    'other' => 'Another reason',
+];
+
+/**
+ * Keep why someone left (no owner id: the account is about to be deleted). Never blocks the deletion:
+ * returns the new row id, or 0 when nothing could be saved.
+ */
+function rrp_leave_feedback_save(int $ownerId, array $reasons, string $note): int
+{
+    $reasons = array_values(array_intersect(array_keys(RRP_LEAVE_REASONS), array_map('strval', $reasons)));
+    $note = trim(mb_substr($note, 0, 600));
+    try {
+        $o = rrp_db()->prepare('SELECT plan, created_at FROM owners WHERE id = ?');
+        $o->execute([$ownerId]);
+        $row = $o->fetch() ?: [];
+        $days = !empty($row['created_at']) ? max(0, (int) floor((time() - strtotime((string) $row['created_at'] . ' UTC')) / 86400)) : null;
+        rrp_db()->prepare('INSERT INTO leave_feedback (reasons, note, plan, days_used) VALUES (?, ?, ?, ?)')
+            ->execute([implode(',', $reasons), $note !== '' ? $note : null, $row['plan'] ?? null, $days]);
+        return (int) rrp_db()->lastInsertId();
+    } catch (Throwable $e) {
+        return 0; // migration 032 not run yet
+    }
+}

@@ -216,3 +216,16 @@
 .tour-note{padding:6px 16px 0;margin:0;font-size:12.5px;color:var(--meta)}
 .tour-done h1{margin-top:0}
 .tour-done .btn{margin-top:10px}
+
+/* Shorter onboarding: each step fits one phone screen (no scrolling); the how-to opens on tap. */
+.tour-howbox summary{cursor:pointer;font-weight:800;color:var(--blue);padding:8px 0;min-height:44px;display:flex;align-items:center}
+.tour-howbox[open] summary{margin-bottom:4px}
+@media (max-width:819px){
+  .tour-step.on{gap:10px}
+  .tour-head h1{font-size:22px;margin-bottom:6px}
+  .tour-head .lead{font-size:15px;margin-bottom:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .tour-tile{width:64px;height:64px;margin-bottom:8px}
+  .tour-tile strong{font-size:24px}
+  .tour-demo{width:min(54vw,210px)}
+  .tour-demo-note{display:none}
+}

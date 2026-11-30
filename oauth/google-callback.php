@@ -7,12 +7,31 @@ require_once dirname(__DIR__) . '/lib/layout.php';
 if (!rrp_google_configured()) {
     rrp_redirect('/login.php');
 }
+if (!empty($_GET['error']) && !empty($_SESSION['google_sso_app'])) {
+    unset($_SESSION['google_sso_app']);
+    header('Location: sipaw://auth?error=' . rawurlencode('Google sign-in was cancelled.'), true, 302);
+    exit;
+}
 if (!empty($_GET['error'])) {
     // Owner pressed Cancel on Google's screen, or Google refused.
     rrp_flash_set('error', $_GET['error'] === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
     rrp_redirect('/login.php');
 }
+$forApp = !empty($_SESSION['google_sso_app']);
+unset($_SESSION['google_sso_app']);
 $res = rrp_google_finish((string) ($_GET['code'] ?? ''), (string) ($_GET['state'] ?? ''));
+if ($forApp) {
+    // Back to the iPhone app with a one-time code; this browser sheet does not stay signed in.
+    $me = !empty($res['ok']) ? rrp_current_owner() : null;
+    if ($me) {
+        $code = rrp_app_login_code_issue((int) $me['id']);
+        rrp_logout();
+        header('Location: sipaw://auth?code=' . rawurlencode($code) . (!empty($res['new']) ? '&new=1' : ''), true, 302);
+    } else {
+        header('Location: sipaw://auth?error=' . rawurlencode($res['error'] ?? 'Google sign-in failed.'), true, 302);
+    }
+    exit;
+}
 if (empty($res['ok'])) {
     rrp_flash_set('error', $res['error'] ?? 'Google sign-in failed.');
     rrp_redirect('/login.php');

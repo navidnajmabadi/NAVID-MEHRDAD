@@ -3,13 +3,14 @@ import StoreKit
 
 struct MoreView: View {
     @EnvironmentObject var api: API
+    @State private var askLogout = false
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     HStack(spacing: 14) {
-                        Image("SipoHappy").resizable().scaledToFit().frame(width: 72, height: 72)
+                        Image("SipoWave").resizable().scaledToFit().frame(width: 64, height: 80)
                         VStack(alignment: .leading, spacing: 4) {
                             Wordmark(width: 82)
                             Text(api.name.isEmpty ? "Your pet’s companion" : "Hi, \(api.name)").font(.headline)
@@ -18,35 +19,41 @@ struct MoreView: View {
                 }
                 Section("Your plan") {
                     NavigationLink { PlusView() } label: {
-                        HStack {
-                            Label("SIPAW Plus", systemImage: "star.fill")
+                        HStack(spacing: 12) {
+                            RoleIcon(role: .coin)
+                            Text("SIPAW Plus")
                             Spacer()
                             Text(api.planLabel).foregroundStyle(.secondary)
                         }
                     }
                 }
                 Section("SIPAW") {
-                    link("Lost pet", "lost.php", "location.magnifyingglass")
-                    link("Walks and daily life", "daily.php", "figure.walk")
-                    link("Expenses", "finance.php", "creditcard")
-                    link("Rewards", "rewards.php", "pawprint.fill")
-                    link("Take the tour", "tour.php", "play.circle")
+                    link("Lost pet", "lost.php", .police)
+                    link("Walks and daily life", "daily.php", .plain)
+                    link("Expenses", "finance.php", .accountant)
+                    link("Rewards", "rewards.php", .coin)
+                    link("Take the tour", "tour.php", .waiter)
                 }
                 Section("Account") {
-                    link("Settings", "settings.php", "gearshape")
-                    link("Help and support", "support.php", "questionmark.bubble")
-                    link("Delete my account", "account-delete.php", "trash")
-                    Button(role: .destructive) { Task { await api.logout() } } label: { Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right") }
+                    link("Settings", "settings.php", .helmet)
+                    link("Help and support", "support.php", .helmet)
+                    NavigationLink { WebScreen(path: "settings.php#danger", title: "Delete my account") } label: {
+                        Label("Delete my account", systemImage: "trash")
+                    }
+                    Button(role: .destructive) { askLogout = true } label: { Label("Log out", systemImage: "rectangle.portrait.and.arrow.right") }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("More")
+            .sheet(isPresented: $askLogout) { LogoutSheet().presentationDetents([.medium]) }
         }
     }
 
-    private func link(_ title: String, _ path: String, _ icon: String) -> some View {
-        NavigationLink { WebScreen(path: path, title: title) } label: { Label(title, systemImage: icon) }
+    private func link(_ title: String, _ path: String, _ role: SipoRole) -> some View {
+        NavigationLink { WebScreen(path: path, title: title) } label: {
+            HStack(spacing: 12) { RoleIcon(role: role); Text(title) }
+        }
     }
 }
 
@@ -54,12 +61,13 @@ struct MoreView: View {
 struct PlusView: View {
     @EnvironmentObject var api: API
     @EnvironmentObject var store: StoreManager
+    @State private var redeem = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Image("SipoHappy").resizable().scaledToFit().frame(width: 140).frame(maxWidth: .infinity)
+                RoleIcon(role: .coin, size: 150).frame(maxWidth: .infinity)
                 Text("SIPAW Plus").font(.largeTitle.bold())
                 Text("Everything in SIPAW for your pets: SIPO without limits, up to 3 pets, health and lab results, routines, walks, vet links and Lost pet alerts.").foregroundStyle(.secondary)
 
@@ -86,6 +94,7 @@ struct PlusView: View {
 
                 if !store.message.isEmpty { Text(store.message).font(.footnote).foregroundStyle(store.failed ? .red : .primary) }
 
+                Button("Redeem a code") { redeem = true }.font(.subheadline.weight(.semibold))
                 Button("Restore purchases") { Task { await store.restore() } }.font(.subheadline).disabled(store.busy)
                 Button("Manage or cancel subscription") { openURL(URL(string: "https://apps.apple.com/account/subscriptions")!) }.font(.subheadline)
 
@@ -100,6 +109,31 @@ struct PlusView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .offerCodeRedemption(isPresented: $redeem) { _ in Task { await store.syncEntitlements() } }
         .task { if store.product == nil { await store.loadProduct() } }
+    }
+}
+
+/// Log out asks once, with SIPO waving goodbye (same as the website).
+struct LogoutSheet: View {
+    @EnvironmentObject var api: API
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(spacing: 12) {
+            Image("SipoWave").resizable().scaledToFit().frame(height: 170).accessibilityLabel("SIPO waving goodbye")
+            Text("Leaving already?").font(.title2.weight(.black))
+            Text("I’ll keep your pet’s records safe until you come back.").multilineTextAlignment(.center).foregroundStyle(Theme.sub)
+            Button { dismiss() } label: {
+                Text("Stay").font(.body.weight(.heavy)).frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Theme.blue, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(.white)
+            }
+            Button { Task { await api.logout() } } label: {
+                Text("Log out").font(.body.weight(.heavy)).frame(maxWidth: .infinity, minHeight: 50)
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.edge, lineWidth: 1.5)).foregroundStyle(Theme.text)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.bg)
     }
 }
