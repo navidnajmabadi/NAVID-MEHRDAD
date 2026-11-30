@@ -26,6 +26,10 @@ A native SwiftUI app (iOS 17+). It talks to the same server as the website: same
 7. **App Review notes**: give a test account (an account of yours with a pet) and say the subscription is bought on the Plus screen (More, SIPAW Plus).
 8. **Sandbox testing**: App Store Connect → Users and Access → Sandbox → create a tester. Run a build on a real iPhone, buy Plus with the tester, and check that Plus turns on (Admin → Accounts).
 
+## Sign in with Apple and Google (build 3)
+- **Apple:** Certificates, Identifiers & Profiles → Identifiers → `com.nakilab.sipaw.app` → tick **Sign in with Apple** → Save. The app carries the entitlement (`ios/SIPAW.entitlements`).
+- **Google:** nothing new. The app opens the website's Google sign-in (`oauth/google-start.php?app=1`) in Apple's secure sheet; the existing Google redirect URL stays the same.
+
 ## How a purchase is checked (server)
 - `GET api/me.php` gives the app an `apple_account_token`, a UUID only this server can compute for that person. The app passes it to StoreKit as `appAccountToken`.
 - After a purchase, restore, renewal or launch, the app sends Apple's signed transaction to `POST api/apple/sync.php`.

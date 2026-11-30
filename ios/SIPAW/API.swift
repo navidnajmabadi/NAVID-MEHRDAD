@@ -130,8 +130,32 @@ final class API: ObservableObject {
         return "Free"
     }
 
+    /// Google: Apple's secure sign-in sheet opens our Google page; the server hands back a one-time code (lib/app_auth.php).
+    func finishWebSignIn(callback: URL) async throws {
+        let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        if let err = items.first(where: { $0.name == "error" })?.value { throw APIError(message: err) }
+        guard let code = items.first(where: { $0.name == "code" })?.value else { throw APIError(message: "Sign-in did not finish. Please try again.") }
+        let r = try await request("api/auth/code.php", method: "POST", body: ["code": code])
+        guard r.status == 200, r.json["ok"] as? Bool == true else { throw APIError(message: r.json["error"] as? String ?? "Sign-in did not finish. Please try again.") }
+        csrf = r.json["csrf"] as? String ?? ""
+        _ = try await loadMe()
+    }
+
+    /// Sign in with Apple: the identity token is checked by the server against Apple's keys.
+    func appleSignIn(identityToken: String, name: String) async throws {
+        let r = try await request("api/auth/apple.php", method: "POST", body: ["identity_token": identityToken, "name": name])
+        guard r.status == 200, r.json["ok"] as? Bool == true else { throw APIError(message: r.json["error"] as? String ?? "Apple sign-in failed. Please try again.") }
+        csrf = r.json["csrf"] as? String ?? ""
+        _ = try await loadMe()
+    }
+
     func logout() async {
-        _ = try? await request("logout.php")
+        // The website's log out is a POST with the CSRF token (a plain link only asks).
+        var req = URLRequest(url: url("logout.php"))
+        req.httpMethod = "POST"
+        req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        req.httpBody = "csrf=\(csrf.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")".data(using: .utf8)
+        _ = try? await session.data(for: req)
         HTTPCookieStorage.shared.cookies?.forEach { HTTPCookieStorage.shared.deleteCookie($0) }
         csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
         loggedIn = false

@@ -82,7 +82,7 @@ rrp_app_start(['nav' => false]);
       <p class="tour-demo-note">Sample data about Milo. Not your pet.</p>
     </div>
     <div class="tour-body">
-      <ol class="tour-how"><?php foreach ($s['how'] as $h): ?><li><?= rrp_h($h) ?></li><?php endforeach; ?></ol>
+      <details class="tour-howbox"><summary>How to use it</summary><ol class="tour-how"><?php foreach ($s['how'] as $h): ?><li><?= rrp_h($h) ?></li><?php endforeach; ?></ol></details>
 <?php if (($s['action'] ?? '') === 'labs'): ?>
       <div class="tour-try">
         <?php if ($pets && $thread): ?>

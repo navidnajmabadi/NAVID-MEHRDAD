@@ -7,9 +7,14 @@ struct WebScreen: View {
     @EnvironmentObject var api: API
     let path: String
     var title: String? = nil
+    @State private var loading = true
 
     var body: some View {
-        WebContainer(url: api.url(path))
+        ZStack {
+            WebContainer(url: api.url(path), loading: $loading)
+            if loading { PawLoading().transition(.opacity) }
+        }
+            .animation(.easeOut(duration: 0.2), value: loading)
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(title ?? "")
             .navigationBarTitleDisplayMode(.inline)
@@ -18,6 +23,7 @@ struct WebScreen: View {
 
 struct WebContainer: UIViewRepresentable {
     let url: URL
+    @Binding var loading: Bool
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -27,6 +33,7 @@ struct WebContainer: UIViewRepresentable {
         web.allowsBackForwardNavigationGestures = true
         web.isOpaque = false
         web.navigationDelegate = context.coordinator
+        web.uiDelegate = context.coordinator
         // Hand the native session over to the web view, then load the page.
         let store = cfg.websiteDataStore.httpCookieStore
         let cookies = (HTTPCookieStorage.shared.cookies ?? []).filter { $0.domain.contains(url.host ?? "") || (url.host ?? "").hasSuffix($0.domain) }
@@ -37,9 +44,39 @@ struct WebContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(loading: $loading) }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        var loading: Binding<Bool>
+        init(loading: Binding<Bool>) { self.loading = loading }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { loading.wrappedValue = true }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loading.wrappedValue = false }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loading.wrappedValue = false }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loading.wrappedValue = false }
+
+        /// The web pages ask "Are you sure?" with confirm(); without this the question never shows and nothing happens.
+        func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+            Self.top()?.present(alert, animated: true) ?? completionHandler(false)
+        }
+        func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            Self.top()?.present(alert, animated: true) ?? completionHandler()
+        }
+        /// Camera and microphone questions from pages of our own site are answered by the system prompt.
+        func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+            decisionHandler(origin.host == Config.baseURL.host ? .prompt : .deny)
+        }
+        private static func top() -> UIViewController? {
+            var vc = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+            while let p = vc?.presentedViewController { vc = p }
+            return vc
+        }
+
         /// Pages of our own site stay in the app; other sites (vet links to maps, legal text) open in Safari.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url, action.navigationType == .linkActivated, let host = url.host else { decisionHandler(.allow); return }

@@ -264,13 +264,29 @@ function rrp_view_health_top(array $top): void
 <nav class="hd-tabs" aria-label="Dashboard sections">
   <?php foreach ($top['sections'] as $id => $label): ?><a href="#<?= rrp_h($id) ?>"><?= rrp_h($label) ?></a><?php endforeach; ?>
 </nav>
-<div class="hd-kpis">
-  <?php foreach ($top['kpis'] as $k): $tag = !empty($k['href']) ? 'a' : 'div'; ?>
-    <<?= $tag ?> class="hd-kpi is-<?= rrp_h($k['state'] ?? 'neutral') ?>"<?= $tag === 'a' ? ' href="' . rrp_h($k['href']) . '"' : '' ?>>
-      <span class="label"><?= rrp_h($k['label']) ?></span>
-      <b class="data"><?= rrp_h($k['value']) ?></b>
-      <?php if (!empty($k['sub'])): ?><small class="meta"><?= rrp_h($k['sub']) ?></small><?php endif; ?>
-    </<?= $tag ?>>
+<?php
+// What needs a look comes first, as short rows; everything that is fine is a row of small chips (numbers stay small).
+$first = array_values(array_filter($top['kpis'], static fn($k) => in_array($k['state'] ?? '', ['bad', 'warn'], true)));
+$fine = array_values(array_filter($top['kpis'], static fn($k) => !in_array($k['state'] ?? '', ['bad', 'warn'], true) && !in_array(trim((string) $k['value']), ['', '–', '-'], true)));
+?>
+<?php if ($first): ?>
+<section class="hd-first" aria-labelledby="hdFirst">
+  <h3 class="label" id="hdFirst">Needs a look first</h3>
+  <ul role="list">
+    <?php foreach ($first as $k): $tag = !empty($k['href']) ? 'a' : 'div'; ?>
+      <li><<?= $tag ?> class="hd-first-row is-<?= rrp_h($k['state']) ?>"<?= $tag === 'a' ? ' href="' . rrp_h($k['href']) . '"' : '' ?>>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="hd-first-txt"><b><?= rrp_h($k['label']) ?>: <?= rrp_h($k['value']) ?></b><?php if (!empty($k['sub'])): ?><small><?= rrp_h($k['sub']) ?></small><?php endif; ?></span>
+      </<?= $tag ?>></li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php else: ?>
+<p class="hd-allgood">Everything looks fine today.</p>
+<?php endif; ?>
+<div class="hd-chips" role="list" aria-label="All numbers">
+  <?php foreach ($fine as $k): $tag = !empty($k['href']) ? 'a' : 'span'; ?>
+    <<?= $tag ?> role="listitem" class="hd-chip"<?= $tag === 'a' ? ' href="' . rrp_h($k['href']) . '"' : '' ?>><b><?= rrp_h($k['value']) ?></b> <?= rrp_h(mb_strtolower(mb_substr($k['label'], 0, 1)) . mb_substr($k['label'], 1)) ?></<?= $tag ?>>
   <?php endforeach; ?>
 </div>
 <?php
