@@ -13,16 +13,25 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack {
-            WebContainer(url: api.url(path), loading: $loading, reloadToken: reloadToken)
+            WebContainer(url: api.url(title == nil ? path : Self.embedded(path)), loading: $loading, reloadToken: reloadToken)
             if loading { PawLoading().transition(.opacity) }
         }
             .animation(.easeOut(duration: 0.2), value: loading)
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle(title ?? "")
+            .navigationTitle("")   // the page shows its own big title
             .navigationBarTitleDisplayMode(.inline)
             // Coming back to a tab after a while shows fresh numbers, not the page from before.
             .onAppear { if Date().timeIntervalSince(shownAt) > 20 { reloadToken += 1 }; shownAt = Date() }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in reloadToken += 1 }
+    }
+}
+
+extension WebScreen {
+    /// Pages opened from More get ?embed=1: the page hides its own menu button (the app's back arrow is there instead).
+    static func embedded(_ path: String) -> String {
+        guard let hash = path.firstIndex(of: "#") else { return path + (path.contains("?") ? "&" : "?") + "embed=1" }
+        let base = String(path[..<hash]), frag = String(path[hash...])
+        return base + (base.contains("?") ? "&" : "?") + "embed=1" + frag
     }
 }
 
