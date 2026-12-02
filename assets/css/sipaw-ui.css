@@ -253,3 +253,38 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dl .ui-row-txt b{font-size:15.5px}
 .dl-manual input{background:#fff!important;border:1.5px solid var(--edge)!important;border-radius:14px!important;font-size:16px!important;height:46px!important;padding:0 12px!important}
 .page-care .daily-tabs{margin:2px 0 4px}
+
+/* Settings */
+.st-email{margin:-4px 0 2px;text-align:center;font-size:13.5px;color:var(--sub);font-weight:600}
+.st-card>h2{font-size:20px!important}
+.st-row{padding:10px 0}
+.st-row .ui-tile{width:42px;height:42px;border-radius:12px}
+.st-row .ui-row-txt b{font-size:15.5px}
+.st-row .ui-avatar.is-sm{width:42px;height:42px;border-width:2px;pointer-events:none}
+.st-chev{flex:none;color:#C4B3A0}
+.st-card .ui-add{margin-top:6px}
+.st-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.st-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--sub)}
+.st-form :is(input:not([type=checkbox]),select){-webkit-appearance:none;appearance:none;width:100%;box-sizing:border-box;height:48px;padding:0 14px;border:1.5px solid var(--edge)!important;border-radius:14px!important;background:#fff!important;color:var(--text);font:600 16px var(--f-body,inherit)}
+.st-form label.st-check{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--text)}
+.st-form .st-check input{width:22px;height:22px;accent-color:var(--blue)}
+.st-links{display:flex;gap:18px;margin:12px 0 0}
+.st-linkbtn{background:none;border:0;padding:0;cursor:pointer;font:700 14px var(--f-body,inherit)}
+.st-linkbtn.is-red{color:var(--ui-red)}
+.st-more>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer}
+.st-more>summary::-webkit-details-marker{display:none}
+.st-more>summary .ui-tile{width:42px;height:42px;border-radius:12px}
+.st-more>summary .ui-row-txt b{font-size:15.5px}
+.st-more[open]>summary .st-chev{transform:rotate(90deg)}
+.st-more .st-chev{transition:transform .15s}
+.st-logout{background:#fff!important;color:var(--text)!important;border:1.5px solid var(--edge)!important}
+.st-danger{background:#FFF4F2!important;box-shadow:none!important;border:1.5px solid #FFD5CE!important}
+.st-danger>h2{color:#B4232A}
+.st-steps{margin:10px 0 14px;padding-left:20px;font-size:13px;color:var(--sub);line-height:1.6}
+.st-del{background:var(--ui-red)!important}
+.st-legal{text-align:center;font-size:13px;margin:0}
+.ui-btn .ui-ic.ic-ink{color:#fff}
+.st-form label{font-size:13px!important;font-weight:700!important;color:var(--sub)!important}
+.st-form :is(input:not([type=checkbox]),select){font-size:16px!important;font-weight:600!important;height:48px!important;padding:0 14px!important}
+.st-danger .sub{font-size:14px!important;line-height:1.45}
+.st-form :is(input,select){margin:0!important}.st-form label{margin:0!important}

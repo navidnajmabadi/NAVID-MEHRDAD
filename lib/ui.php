@@ -59,7 +59,7 @@ function rrp_ui_avatar(array $pet, string $size = 'lg', ?string $extraAttrs = nu
     $name = (string) ($pet['name'] ?? 'your pet');
     $cls = 'ui-avatar is-' . $size;
     if (!empty($pet['image_path'])) {
-        $inner = '<img src="' . rrp_h((string) $pet['image_path']) . '" alt="' . rrp_h($name) . '" />';
+        $inner = '<img src="' . rrp_h((string) $pet['image_path']) . '" alt="" onerror="this.onerror=null;this.src=\'' . rrp_h(rrp_asset('assets/mascot/sipo-head.webp', true)) . '\'" />';
         $label = 'Change ' . $name . '’s photo';
     } else {
         $cls .= ' is-empty';
