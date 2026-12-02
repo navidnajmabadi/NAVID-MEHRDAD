@@ -19,97 +19,92 @@ $name = $vm['pet']['name'];
 rrp_layout_head('Daily — SIPAW', [
     'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" />'
         . '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />',
-    'body_class' => 'page-care page-daily',
+    'body_class' => 'page-care page-daily has-pg-head',
 ]);
 rrp_app_start(['nav' => 'health']);
 ?>
-<div class="topbar care-top">
-  <div class="center" style="text-align:left"><h2>Daily · <?= rrp_h($pet['name']) ?></h2></div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
+<div class="topbar care-top"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 
-<div class="pad stack care-page">
+<div class="pad stack care-page page-has-fab">
+  <?php rrp_ui_head('Daily', $pet, ['layout' => 'center']); ?>
   <nav class="daily-tabs" aria-label="Health sections">
     <a href="care.php">Health</a><a href="daily.php" aria-current="page">Daily</a>
   </nav>
 
-  <section class="care-card">
-    <h3 class="label">Bathroom today</h3>
-    <div class="daily-quick" role="group" aria-label="Log for <?= rrp_h($name) ?>">
-      <button type="button" class="btn outline" data-log="pee">💧 Pee</button>
-      <button type="button" class="btn outline" data-log="poop">💩 Poop</button>
-      <button type="button" class="btn outline" data-log="poop" data-stool="diarrhea">Runny</button>
-      <button type="button" class="btn outline" data-log="accident">Accident</button>
-      <button type="button" class="btn outline" data-log="vomit">Vomit</button>
+  <section class="ui-card dl">
+    <h2>Bathroom today</h2>
+    <div class="dl-log" role="group" aria-label="Log for <?= rrp_h($name) ?>">
+      <?php foreach ([['pee', null, 'pee', 'blue', 'Pee'], ['poop', null, 'poop', 'orange', 'Poop'], ['poop', 'diarrhea', 'drop', 'red', 'Runny'], ['accident', null, 'alert', 'red', 'Accident'], ['vomit', null, 'sick', 'green', 'Vomit']] as [$what, $stool, $ic, $col, $lab]): ?>
+        <button type="button" class="dl-tile" data-log="<?= $what ?>"<?= $stool ? ' data-stool="' . $stool . '"' : '' ?>><span class="ui-tile t-<?= $col ?>"><?= rrp_ui_icon($ic, $col, 24) ?></span><span><?= $lab ?></span></button>
+      <?php endforeach; ?>
     </div>
-    <p class="meta" id="dailyNote" aria-live="polite">Tap after it happens, or just tell SIPO.</p>
-    <dl class="care-kv daily-counts">
-      <div><dt>Pee</dt><dd><b class="data"><?= (int) $b['today']['pee'] ?></b> <span class="meta"><?= $b['learning'] ? '' : '· usual ' . rrp_h((string) $b['usual']['pee']) ?></span></dd></div>
-      <div><dt>Poop</dt><dd><b class="data"><?= (int) $b['today']['poop'] ?></b> <span class="meta"><?= $b['learning'] ? '' : '· usual ' . rrp_h((string) $b['usual']['poop']) ?></span></dd></div>
-      <div><dt>Accidents</dt><dd><b class="data"><?= (int) $b['today']['accident'] ?></b></dd></div>
-    </dl>
+    <p class="ui-note" id="dailyNote" aria-live="polite"><?= rrp_ui_icon('info', 'orange', 16) ?> Tap after it happens, or just tell SIPO.</p>
+
+    <div class="dl-stats">
+      <div><?= rrp_ui_icon('pee', 'blue', 22) ?><b><?= (int) $b['today']['pee'] ?></b><small>Pee<?= $b['learning'] ? '' : ' · usual ' . rrp_h((string) $b['usual']['pee']) ?></small></div>
+      <div><?= rrp_ui_icon('poop', 'orange', 22) ?><b><?= (int) $b['today']['poop'] ?></b><small>Poop<?= $b['learning'] ? '' : ' · usual ' . rrp_h((string) $b['usual']['poop']) ?></small></div>
+      <div><?= rrp_ui_icon('alert', 'red', 22) ?><b><?= (int) $b['today']['accident'] ?></b><small>Accidents</small></div>
+    </div>
     <?php if ($b['learning']): ?>
-      <p class="sub">SIPO is still learning <?= rrp_h($name) ?>'s usual pattern (<?= (int) $b['usual']['logging_days'] ?> of 4 days logged).</p>
+      <p class="ui-note"><?= rrp_ui_icon('bulb', 'orange', 16) ?> SIPO is still learning <?= rrp_h($name) ?>’s usual pattern (<?= (int) $b['usual']['logging_days'] ?> of 4 days logged).</p>
     <?php endif; ?>
     <?php foreach ($b['signals'] as $s): ?>
-      <p class="daily-signal is-<?= rrp_h($s['level']) ?>"><?= $s['level'] === 'vet' ? '⚠ ' : '' ?><?= rrp_h($s['text']) ?></p>
+      <p class="ui-banner<?= $s['level'] === 'vet' ? '' : ' is-blue' ?>" style="margin-top:10px"><?= rrp_ui_icon($s['level'] === 'vet' ? 'alert' : 'info', 'orange', 20) ?><span><?= rrp_h($s['text']) ?></span></p>
     <?php endforeach; ?>
+
     <?php $max = max(1, max(array_map(static fn($d) => $d['pee'] + $d['poop'], $b['days']))); ?>
-    <div class="daily-bars" role="img" aria-label="Last 15 days: pee and poop per day">
-      <?php foreach ($b['days'] as $d): ?>
-        <span class="daily-bar" title="<?= rrp_h($d['date'] . ': ' . $d['pee'] . ' pee, ' . $d['poop'] . ' poop') ?>">
-          <i class="b-pee" style="height:<?= round(100 * $d['pee'] / $max) ?>%"></i><i class="b-poop" style="height:<?= round(100 * $d['poop'] / $max) ?>%"></i>
+    <div class="dl-chart" role="img" aria-label="Last 15 days: pee and poop per day">
+      <?php foreach ($b['days'] as $i => $d): $tot = $d['pee'] + $d['poop']; ?>
+        <span class="dl-bar<?= $i === count($b['days']) - 1 ? ' is-today' : '' ?>" title="<?= rrp_h($d['date'] . ': ' . $d['pee'] . ' pee, ' . $d['poop'] . ' poop') ?>">
+          <span class="dl-stack" style="height:<?= $tot ? max(8, round(100 * $tot / $max)) : 4 ?>%"><?php if ($tot): ?><i class="b-poop" style="flex:<?= (int) $d['poop'] ?>"></i><i class="b-pee" style="flex:<?= (int) $d['pee'] ?>"></i><?php endif; ?></span>
         </span>
       <?php endforeach; ?>
     </div>
-    <p class="meta"><span class="key b-pee"></span> pee <span class="key b-poop"></span> poop · last 15 days</p>
+    <div class="dl-axis"><span>15 days ago</span><span>Today</span></div>
+    <p class="dl-legend"><span><i class="b-pee"></i>Pee</span><span><i class="b-poop"></i>Poop</span></p>
   </section>
 
   <?php if ($vm['is_dog']): $w = $vm['walks']; ?>
-  <section class="care-card">
-    <h3 class="label">Walks</h3>
-    <?php if ($vm['window']): ?><p class="daily-window">☀ <?= rrp_h($vm['window']['text']) ?></p><?php endif; ?>
-    <div class="daily-walk-top">
-      <div><b class="data daily-big"><?= (int) $w['today_minutes'] ?></b> min today<?= $w['goal'] ? ' of ' . (int) $w['goal'] : '' ?> · <b class="data"><?= rrp_h(rrp_units_num(rrp_distance_show((float) $w['today_km']))) ?></b> <?= rrp_h(rrp_units()['distance']) ?></div>
-      <a class="btn primary" href="walk.php">Start walk</a>
+  <section class="ui-card dl">
+    <h2>Walks</h2>
+    <?php if ($vm['window']): ?><p class="ui-banner is-blue" style="margin:2px 0 10px"><?= rrp_ui_icon('bulb', 'blue', 20) ?><span><?= rrp_h($vm['window']['text']) ?></span></p><?php endif; ?>
+    <div class="dl-walk">
+      <?= rrp_ui_icon('walk', 'blue', 34) ?>
+      <span class="ui-row-txt"><b style="color:var(--blue)"><?= (int) $w['today_minutes'] ?> min today<?= $w['goal'] ? ' of ' . (int) $w['goal'] : '' ?></b><small><?= rrp_h(rrp_units_num(rrp_distance_show((float) $w['today_km']))) ?> <?= rrp_h(rrp_units()['distance']) ?> walked</small></span>
+      <a class="ui-btn sm" href="walk.php">Start a walk</a>
     </div>
     <?php if ($w['goal']): ?>
-      <div class="care-meter"><span style="width:<?= min(100, (int) round(100 * $w['today_minutes'] / max(1, $w['goal']))) ?>%"></span></div>
+      <div class="dl-meter"><span style="width:<?= min(100, (int) round(100 * $w['today_minutes'] / max(1, $w['goal']))) ?>%"></span></div>
     <?php else: ?>
-      <p class="meta">No daily goal yet — ask your vet what suits <?= rrp_h($name) ?>, then tell SIPO.</p>
+      <p class="ui-note"><?= rrp_ui_icon('info', 'orange', 16) ?> No daily goal yet. Ask your vet what suits <?= rrp_h($name) ?>, then tell SIPO.</p>
     <?php endif; ?>
     <?php $wm = max(1, $w['goal'] ?? 0, max(array_column($w['week'], 'minutes'))); ?>
-    <div class="daily-week" role="img" aria-label="Walk minutes this week">
+    <div class="dl-week" role="img" aria-label="Walk minutes this week">
       <?php foreach ($w['week'] as $d): ?>
-        <span><i style="height:<?= round(100 * $d['minutes'] / $wm) ?>%" class="<?= $w['goal'] && $d['minutes'] >= $w['goal'] ? 'is-goal' : '' ?>"></i><small><?= rrp_h(substr($d['dow'], 0, 2)) ?></small></span>
+        <span><i style="height:<?= $d['minutes'] ? max(6, round(100 * $d['minutes'] / $wm)) : 3 ?>%" class="<?= $w['goal'] && $d['minutes'] >= $w['goal'] ? 'is-goal' : '' ?>"></i><small><?= rrp_h(substr($d['dow'], 0, 2)) ?></small></span>
       <?php endforeach; ?>
     </div>
-    <p class="meta">This week <?= (int) $w['week_minutes'] ?> min · <?= rrp_h(rrp_fmt_distance((float) $w['week_km'])) ?><?= $w['streak'] ? ' · 🔥 ' . (int) $w['streak'] . '-day streak' : '' ?></p>
-    <p class="label" style="margin:16px 0 0">Log a walk by hand</p>
-    <form class="daily-manual" id="walkManual">
-      <input type="number" name="minutes" min="1" max="600" placeholder="Minutes" inputmode="numeric" required aria-label="Minutes" />
-      <input type="number" name="km" min="0" max="60" step="0.1" placeholder="<?= rrp_h(rrp_units()['distance']) ?> (optional)" inputmode="decimal" aria-label="<?= rrp_units()['imperial'] ? 'Miles' : 'Kilometres' ?>" />
-      <button class="btn outline" type="submit">Save</button>
+    <p class="ui-note"><?= rrp_ui_icon('calendar', 'orange', 16) ?> This week <?= (int) $w['week_minutes'] ?> min · <?= rrp_h(rrp_fmt_distance((float) $w['week_km'])) ?><?= $w['streak'] ? ' · ' . (int) $w['streak'] . '-day streak' : '' ?></p>
+    <form class="dl-manual" id="walkManual">
+      <label>Minutes<input type="number" name="minutes" min="1" max="600" placeholder="30" inputmode="numeric" required /></label>
+      <label><?= rrp_units()['imperial'] ? 'Miles' : 'Km' ?> <small>(optional)</small><input type="number" name="km" min="0" max="60" step="0.1" placeholder="2.5" inputmode="decimal" /></label>
+      <button class="ui-btn" type="submit">Log walk</button>
     </form>
     <?php if (!empty($w['last']['route'])): ?>
       <div id="lastRoute" class="daily-map" data-route="<?= rrp_h(json_encode($w['last']['route'])) ?>" aria-label="Last walk route"></div>
-      <p class="meta">Last walk: <?= (int) $w['last']['minutes'] ?> min<?= $w['last']['distance_m'] ? ', ' . rrp_fmt_distance($w['last']['distance_m'] / 1000, null, 2) : '' ?></p>
+      <p class="ui-note">Last walk: <?= (int) $w['last']['minutes'] ?> min<?= $w['last']['distance_m'] ? ', ' . rrp_fmt_distance($w['last']['distance_m'] / 1000, null, 2) : '' ?></p>
     <?php endif; ?>
   </section>
   <?php endif; ?>
 
-  <section class="care-card">
-    <h3 class="label">Grooming · teeth · baths</h3>
-    <ul class="care-routines" role="list">
-      <?php foreach ($vm['grooming'] as $r): ?>
-        <li class="is-<?= rrp_h($r['state']) ?>"><span class="dot" aria-hidden="true"></span>
-          <div><b><?= rrp_h($r['title']) ?></b>
-            <small><?= $r['last_done'] ? 'Last ' . rrp_h($r['last_done']) . ' · ' : '' ?><?= $r['next_due'] ? 'Next ' . rrp_h($r['next_due']) : 'Not set up' ?></small>
-            <small class="meta"><?= rrp_h($r['when']) ?> — <?= rrp_h($r['note']) ?></small></div>
-          <span class="chip-s"><?= rrp_h(['ok' => 'On track', 'due_soon' => 'Soon', 'overdue' => 'Overdue', 'unknown' => 'Ask SIPO'][$r['state']]) ?></span></li>
-      <?php endforeach; ?>
-    </ul>
-    <p class="meta">Tell SIPO your rhythm ("brush teeth every 2 days") and it will remind you.</p>
+  <section class="ui-card dl">
+    <h2>Grooming, teeth and baths</h2>
+    <?php foreach ($vm['grooming'] as $r):
+        $ic = preg_match('/teeth|tooth/i', $r['title']) ? 'brush' : (preg_match('/bath/i', $r['title']) ? 'bath' : (preg_match('/nail/i', $r['title']) ? 'scissors' : (preg_match('/ear/i', $r['title']) ? 'drop' : 'brush')));
+        $st = ['ok' => ['On track', 'green'], 'due_soon' => ['Soon', 'orange'], 'overdue' => ['Overdue', 'red'], 'unknown' => ['Not set up', 'orange']][$r['state']] ?? ['', 'orange'];
+        echo rrp_ui_row($ic, (string) $r['title'], ($r['last_done'] ? 'Last ' . $r['last_done'] . ' · ' : '') . ($r['next_due'] ? 'Next ' . $r['next_due'] : $r['when']), $st[1], '<span class="dl-pill is-' . $st[1] . '">' . rrp_h($st[0]) . '</span>');
+    endforeach; ?>
+    <p class="ui-note"><?= rrp_ui_icon('bulb', 'orange', 16) ?> Tell SIPO your rhythm (“brush teeth every 2 days”) and it will remind you.</p>
   </section>
 </div>
 <script>
@@ -124,7 +119,7 @@ rrp_app_start(['nav' => 'health']);
     btn.addEventListener('click', function(){
       btn.disabled = true;
       post({what: btn.getAttribute('data-log'), stool: btn.getAttribute('data-stool')}).then(function(j){
-        note.textContent = j.ok ? 'Logged ✓' : (j.error || 'Could not save.');
+        note.lastChild.textContent = j.ok ? ' Logged ✓' : ' ' + (j.error || 'Could not save.');
         if (j.ok) setTimeout(function(){ location.reload(); }, 500);
       }).catch(function(){ note.textContent = 'No connection.'; }).then(function(){ btn.disabled = false; });
     });

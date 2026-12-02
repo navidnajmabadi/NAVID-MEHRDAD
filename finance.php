@@ -38,20 +38,17 @@ $today = rrp_sipo_local_now($owner)->format('Y-m-d');
 
 rrp_layout_head('Expenses — SIPAW', [
     'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" />',
-    'body_class' => 'page-care',
+    'body_class' => 'page-care has-pg-head',
 ]);
 rrp_app_start(['nav' => 'settings']);
 ?>
-<div class="topbar">
-  <span></span>
-  <div class="center"><h2>Expenses</h2></div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
+<div class="topbar"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 <div class="pad stack care-page">
   <?php rrp_render_flash(); ?>
   <?php if (!$pets): ?>
     <section class="care-card"><p class="sub">Add a pet first, then track food, vet and other costs here.</p><a class="btn primary" href="si-chat.php?new=1" style="margin-top:10px">Add my pet with SIPO</a></section>
   <?php else: ?>
+    <?php rrp_ui_head('Expenses', $petFilter ?: $pets[0], ['layout' => 'left', 'sub' => $petFilter ? $petFilter['name'] : (count($pets) > 1 ? 'All pets' : $pets[0]['name'])]); ?>
     <?php if (count($pets) > 1): ?>
       <nav class="hd-tabs" aria-label="Pet">
         <a href="finance.php" <?= $petFilter ? '' : 'aria-current="page"' ?>>All pets</a>
@@ -59,43 +56,27 @@ rrp_app_start(['nav' => 'settings']);
       </nav>
     <?php endif; ?>
 
-    <section class="care-card fin-total">
-      <span class="label">Total spent<?= $petFilter ? ' on ' . rrp_h($petFilter['name']) : ' on all your pets' ?> · last 12 months</span>
-      <b class="data fin-big"><?= rrp_h($money(array_sum(array_column($sum['months'], 'total')), $sum['currency'])) ?></b>
-      <?php if (!$petFilter && count($sum['by_pet']) > 1): $mxp = max(array_column($sum['by_pet'], 'total')) ?: 1; ?>
-        <div class="fin-cats">
-          <?php foreach ($sum['by_pet'] as $bp): ?>
-            <a class="fin-cat" href="finance.php?pet=<?= (int) $bp['id'] ?>"><span><?= rrp_h($bp['name']) ?></span><i style="width:<?= round(100 * $bp['total'] / $mxp) ?>%"></i><b class="data"><?= rrp_h($money($bp['total'], $sum['currency'])) ?></b></a>
-          <?php endforeach; ?>
-        </div>
-      <?php endif; ?>
+    <?php $act = array_filter(array_column($sum['months'], 'total')); $tot = array_sum(array_column($sum['months'], 'total')); $mx12 = max(array_column($sum['months'], 'total')) ?: 1; ?>
+    <section class="ui-card ui-split" style="justify-content:flex-start">
+      <?= rrp_ui_icon('wallet', 'blue', 40) ?>
+      <span class="ui-row-txt"><b style="font-size:21px">Total <?= rrp_h($money($tot, $sum['currency'])) ?> · last 12 months</b><small>Monthly average <?= rrp_h($money($act ? $tot / 12 : 0, $sum['currency'])) ?></small></span>
     </section>
 
-    <div class="hd-kpis">
-      <div class="hd-kpi is-ok"><span class="label">This month<?= $petFilter ? ' · ' . rrp_h($petFilter['name']) : ' · all pets' ?></span><b class="data"><?= rrp_h($money($sum['this_month'], $sum['currency'])) ?></b></div>
-      <div class="hd-kpi"><span class="label">Last month</span><b class="data"><?= rrp_h($money($sum['last_month'], $sum['currency'])) ?></b></div>
-      <div class="hd-kpi"><span class="label">This year</span><b class="data"><?= rrp_h($money($sum['year'], $sum['currency'])) ?></b></div>
-      <div class="hd-kpi"><span class="label">Monthly average</span><b class="data"><?php $act = array_filter(array_column($sum['months'], 'total')); ?><?= rrp_h($money($act ? array_sum($act) / count($act) : 0, $sum['currency'])) ?></b></div>
-    </div>
-
-    <section class="care-card">
-      <h3 class="label">Last 12 months</h3>
-      <?php rrp_view_bar_chart(array_map(static fn($m) => ['label' => substr($m['label'], 0, 1), 'value' => round($m['total'])], $sum['months']), $sum['currency']); ?>
+    <section class="ui-card">
+      <h2 style="color:var(--ui-orange)">Monthly spending</h2>
+      <div class="ui-bars"><?php foreach ($sum['months'] as $m): $h = $m['total'] > 0 ? max(6, round(100 * $m['total'] / $mx12)) : 0; ?><i class="<?= $m['total'] > 0 && $m['total'] == $mx12 ? 'is-top' : '' ?>" style="height:<?= $h ?: 3 ?>%"><?php if ($m['total'] > 0): ?><b><?= (int) round($m['total']) ?></b><?php endif; ?></i><?php endforeach; ?></div>
+      <div class="ui-months"><?php foreach ($sum['months'] as $m): ?><span><?= rrp_h(substr($m['label'], 0, 3)) ?></span><?php endforeach; ?></div>
     </section>
 
-    <?php if ($sum['by_category']): $mx = max($sum['by_category']); ?>
-    <section class="care-card">
-      <h3 class="label">By category</h3>
-      <div class="fin-cats">
-        <?php foreach ($sum['by_category'] as $c => $v): ?>
-          <div class="fin-cat"><span><?= rrp_h(RRP_EXPENSE_CATEGORIES[$c] ?? $c) ?></span><i style="width:<?= round(100 * $v / $mx) ?>%"></i><b class="data"><?= rrp_h($money($v, $sum['currency'])) ?></b></div>
-        <?php endforeach; ?>
-      </div>
+    <section class="ui-card">
+      <h2 style="font-size:24px;color:var(--ui-orange)"><?= rrp_h(date('F')) ?> · <?= rrp_h($money($sum['this_month'], $sum['currency'])) ?></h2>
+      <?php if ($sum['this_month'] <= 0): ?><p class="sub">Nothing spent yet</p><?php endif; ?>
+      <?php $catIco = ['food' => 'plate', 'vet' => 'stethoscope', 'groom' => 'scissors', 'meds' => 'pill', 'supplies' => 'paw']; foreach ($sum['by_category'] as $c => $v): echo rrp_ui_row($catIco[$c] ?? 'receipt', (string) (RRP_EXPENSE_CATEGORIES[$c] ?? $c), '', 'orange', '<b class="ui-big">' . rrp_h($money($v, $sum['currency'])) . '</b>'); endforeach; ?>
+      <p style="margin:14px 0 0"><button type="button" class="ui-btn block" onclick="var d=document.getElementById('addExp');d.open=true;d.scrollIntoView({behavior:'smooth'})"><?= rrp_ui_icon('plus', 'orange', 22) ?> Add expense</button></p>
     </section>
-    <?php endif; ?>
 
-    <form method="post" class="care-card fin-form">
-      <h3 class="label">Add a cost</h3>
+    <details class="care-card" id="addExp"><summary class="label">Add a cost</summary>
+    <form method="post" class="fin-form">
       <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" />
       <div class="fin-grid">
         <label>Pet<select name="pet_id"><?php foreach ($pets as $p): ?><option value="<?= (int) $p['id'] ?>" <?= $petFilter && (int) $petFilter['id'] === (int) $p['id'] ? 'selected' : '' ?>><?= rrp_h($p['name']) ?></option><?php endforeach; ?></select></label>
@@ -107,7 +88,7 @@ rrp_app_start(['nav' => 'settings']);
       </div>
       <button class="btn primary" type="submit" style="margin-top:10px">Save</button>
       <p class="meta">Or just tell SIPO: "I spent 30 on food".</p>
-    </form>
+    </form></details>
 
     <section class="care-card">
       <h3 class="label">Recent</h3>

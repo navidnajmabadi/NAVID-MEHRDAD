@@ -31,6 +31,10 @@ final class API: ObservableObject {
     @Published var trialDaysLeft: Int?
     @Published var planExpires: String?
     @Published var accountToken = ""
+    /// False for a brand-new account: the app shows the welcome steps (welcome.php) before anything else.
+    @Published var onboarded = true
+    /// Set by the Billing page's "Open Plus" button: the app jumps to More, then SIPAW Plus.
+    @Published var openPlus = false
 
     private(set) var csrf = ""
     private let session: URLSession
@@ -100,6 +104,7 @@ final class API: ObservableObject {
             return false
         }
         csrf = r.json["csrf"] as? String ?? csrf
+        onboarded = r.json["onboarded"] as? Bool ?? true
         accountToken = r.json["apple_account_token"] as? String ?? ""
         planExpires = r.json["plan_expires_at"] as? String
         paidPlus = r.json["paid_plus"] as? Bool ?? false
@@ -116,6 +121,16 @@ final class API: ObservableObject {
         let r = try await request("api/auth/login.php", method: "POST", body: ["email": email, "password": password])
         guard r.status == 200, r.json["ok"] as? Bool == true else {
             throw APIError(message: r.json["error"] as? String ?? "Could not sign in. Check your connection and try again.")
+        }
+        csrf = r.json["csrf"] as? String ?? ""
+        _ = try await loadMe()
+    }
+
+    /// New account made inside the app (no Safari window): signed in at once, then onboarding.
+    func signUp(nickname: String, email: String, password: String) async throws {
+        let r = try await request("api/auth/signup.php", method: "POST", body: ["nickname": nickname, "email": email, "password": password, "accept_terms": true])
+        guard r.status == 200, r.json["ok"] as? Bool == true else {
+            throw APIError(message: r.json["error"] as? String ?? "Could not create the account. Check your connection and try again.")
         }
         csrf = r.json["csrf"] as? String ?? ""
         _ = try await loadMe()
@@ -157,7 +172,7 @@ final class API: ObservableObject {
         req.httpBody = "csrf=\(csrf.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")".data(using: .utf8)
         _ = try? await session.data(for: req)
         HTTPCookieStorage.shared.cookies?.forEach { HTTPCookieStorage.shared.deleteCookie($0) }
-        csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
+        onboarded = true; csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
         loggedIn = false
     }
 }

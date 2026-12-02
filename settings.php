@@ -174,19 +174,6 @@ rrp_app_start(['nav' => 'settings']);
     </form>
   </section>
 
-  <section class="care-card" id="appearance">
-    <h3 class="label">Appearance</h3>
-    <form method="post" class="skin-pick">
-      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="skin" />
-      <?php foreach (['friendly' => 'Warm, soft curves, made for dog people', 'clean' => 'Light and calm, like top health apps'] as $k => $why): ?>
-        <button type="submit" name="skin" value="<?= rrp_h($k) ?>" class="skin-opt" aria-pressed="<?= rrp_ui_skin() === $k ? 'true' : 'false' ?>">
-          <span class="skin-swatch skin-<?= rrp_h($k) ?>" aria-hidden="true"><i></i><i></i><i></i></span>
-          <b><?= rrp_h(RRP_UI_SKINS[$k]) ?></b><small><?= rrp_h($why) ?></small>
-        </button>
-      <?php endforeach; ?>
-    </form>
-  </section>
-
   <section class="care-card" id="reports">
     <h3 class="label">Health report by email</h3>
     <p class="meta" style="margin:0 0 10px">Every Sunday SIPO emails you how each pet did: walks, potty, weight trend, vaccines and lab flags, plus a caring note.</p>

@@ -84,7 +84,7 @@ struct LoginView: View {
         .animation(.easeOut(duration: 0.2), value: typing)
         .background(Color(hex: 0xFFF3E3).ignoresSafeArea())
         .overlay { if busy { PawLoading(text: "Signing you in…") } }
-        .sheet(isPresented: $showSignup) { SafariSheet(url: api.url("signup.php")) }
+        .sheet(isPresented: $showSignup) { SignupView() }
         .sheet(isPresented: $showForgot) { SafariSheet(url: api.url("forgot-password.php")) }
     }
 

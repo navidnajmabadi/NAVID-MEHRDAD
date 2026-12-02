@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 const RRP_UI_SKINS = ['friendly' => 'Friendly', 'clean' => 'Clean'];
 const RRP_UI_DEFAULT_SKIN = 'friendly';
+require_once __DIR__ . '/ui.php';
 
 /**
  * Appearance. The choice belongs to the account (owners.ui_skin), so every device shows the same look;
@@ -11,6 +12,7 @@ const RRP_UI_DEFAULT_SKIN = 'friendly';
  */
 function rrp_ui_skin(): string
 {
+    return 'friendly'; // one look for the whole app (assets/css/sipaw-ui.css); the Appearance choice is retired
     static $skin = null;
     if ($skin !== null) {
         return $skin;
@@ -111,6 +113,7 @@ function rrp_layout_head(string $title, array $opts = []): void
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/logout.php*","/dev-tools.php*","/account-delete.php*","/api/*","/cron/*","/admin/*"]}}]},"eagerness":"conservative"}]}</script>
 <link rel="stylesheet" href="<?= rrp_h(rrp_asset('assets/css/skins.css', true)) ?>" />
 <link rel="stylesheet" href="<?= rrp_h(rrp_asset('assets/css/pet-theme.css', true)) ?>" />
+<link rel="stylesheet" href="<?= rrp_h(rrp_asset('assets/css/sipaw-ui.css', true)) ?>" />
 <meta name="rrp-sw" content="<?= rrp_h(rrp_asset('sw.js')) ?>" />
 <meta name="rrp-push-vapid" content="<?= rrp_h(rrp_asset('api/push-vapid.php')) ?>" />
 <meta name="rrp-push-subscribe" content="<?= rrp_h(rrp_asset('api/push-subscribe.php')) ?>" />
@@ -268,9 +271,8 @@ function rrp_sipo_fab(string $active): void
     if ($me && rrp_access_expired($me)) {
         $href = 'billing.php?trial=ended'; // after the trial, Ask SIPO only opens the Billing page
     }
-    $role = rrp_sipo_role();
-    $mascot = $role ? rrp_sipo_role_url($role) : rrp_asset('assets/mascot/v2/idle-s.webp');
-    echo '<a class="sipo-fab' . ($role ? ' is-role' : '') . '" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
+    $mascot = rrp_asset('assets/mascot/sipo-head.webp', true); // always SIPO's face
+    echo '<a class="sipo-fab is-head" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
 }
 
 /**
@@ -465,6 +467,7 @@ function rrp_layout_foot(array $opts = []): void
 <script src="<?= rrp_h(rrp_asset('assets/js/pet-switcher.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/install.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/menu.js', true)) ?>" defer></script>
+<script>(function(){var m=document.querySelector('.app-main');if(!m)return;function f(){document.body.classList.toggle('is-scrolled',m.scrollTop>24);}m.addEventListener('scroll',f,{passive:true});f();})();</script>
 <script src="<?= rrp_h(rrp_asset('assets/js/photo-crop.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/bell.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/error-report.js', true)) ?>" defer></script>

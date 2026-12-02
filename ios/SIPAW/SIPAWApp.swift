@@ -36,6 +36,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.bg.ignoresSafeArea())
+        } else if api.loggedIn && !api.onboarded {
+            OnboardingView()
         } else if api.loggedIn {
             MainTabs()
         } else {
@@ -48,6 +50,7 @@ enum AppTab: Hashable { case home, health, sipo, routines, more }
 
 /// Option B: Home, Health, SIPO (raised, in the middle), Routines, More.
 struct MainTabs: View {
+    @EnvironmentObject var api: API
     @State private var tab: AppTab = .home
 
     var body: some View {
@@ -62,6 +65,7 @@ struct MainTabs: View {
         }
         PetTabBar(tab: $tab)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .sipawOpenPlus)) { _ in tab = .more; api.openPlus = true }
     }
 }
 

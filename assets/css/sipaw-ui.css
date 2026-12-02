@@ -1,0 +1,255 @@
+/* One look for the whole app (approved reference screens): cream paper, big orange titles, the pet's name and photo,
+   white soft cards, line icons, solid Si Blue buttons. Loaded last, after pet-theme.css. */
+
+:root{--ui-orange:#F2873A;--ui-orange-soft:#FFE9D3;--ui-blue-soft:#E4ECFF;--ui-green-soft:#DDF5EA;--ui-red-soft:#FFE2DC;--ui-red:#EF3B3B;
+  --ui-card-shadow:0 1px 2px rgba(120,70,20,.05),0 8px 26px rgba(150,90,30,.09)}
+
+/* Cards: white, very round, soft shadow, no border */
+[data-skin="friendly"] :is(.care-card,.care-status,.box,.hd-kpi,.ui-card,.set-sec,.lost-intro){border:0;border-radius:20px;box-shadow:var(--ui-card-shadow);background:#fff}
+[data-skin="friendly"] .care-card{padding:14px 16px}
+[data-skin="friendly"] .label{color:var(--ui-orange);font-size:13px;font-weight:800}
+[data-skin="friendly"] :is(h1,h2,h3){color:var(--text)}
+
+/* Title block */
+.pg-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 2px 0;min-height:88px}
+.pg-head-txt{min-width:0}
+.pg-title{margin:0;color:var(--ui-orange)!important;font-size:30px;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.pg-date{margin:4px 0 0;font-size:17px;font-weight:800;color:var(--text)}
+.pg-pet{margin:1px 0 0;font-size:25px;font-weight:800;line-height:1.1;color:var(--text);overflow-wrap:anywhere}
+.pg-head.is-today .pg-pet{font-size:27px}
+.has-pg-head .topbar .center{visibility:hidden}
+.has-pg-head .topbar{background:transparent;border:0;box-shadow:none}
+
+/* The pet's photo: round with a soft ring; empty = dashed circle with a + */
+.ui-avatar{position:relative;flex:none;width:84px;height:84px;border-radius:50%;border:3px solid #FFE3C6;background:#fff;box-shadow:var(--ui-card-shadow);overflow:hidden;display:grid;place-items:center;padding:0;cursor:pointer;color:inherit;text-decoration:none;font:inherit}
+.ui-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ui-avatar.is-sm{width:56px;height:56px;border-width:2px}
+.ui-avatar.is-empty{border:2.5px dashed var(--ui-orange);background:#FFF3E4;box-shadow:none;align-content:center;gap:0}
+.ui-avatar-plus{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ui-orange);color:#fff;margin:0 auto}
+.ui-avatar-plus .ui-ic{color:#fff;width:20px;height:20px}
+.ui-avatar-add{display:block;font-size:11px;font-weight:800;color:var(--ui-orange);margin-top:2px}
+.ui-avatar:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Icons */
+.ui-ic{flex:none;display:inline-block;vertical-align:middle}
+.ic-orange{color:var(--ui-orange)}.ic-blue{color:var(--blue)}.ic-green{color:#1F9D6B}.ic-red{color:var(--ui-red)}.ic-ink{color:var(--text)}
+
+/* Rows inside a card: icon tile, bold title, grey detail */
+.ui-card{padding:14px 16px}
+.ui-card>h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.ui-row{display:flex;align-items:center;gap:14px;padding:11px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.ui-card>.ui-row:first-of-type,.ui-card>h2+.ui-row{border-top:0}
+.ui-tile{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px}
+.ui-tile.t-orange{background:var(--ui-orange-soft)}.ui-tile.t-blue{background:var(--ui-blue-soft)}.ui-tile.t-green{background:var(--ui-green-soft)}.ui-tile.t-red{background:var(--ui-red-soft)}
+.ui-row-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.ui-row-txt b{font-size:16px;font-weight:800;line-height:1.2}
+.ui-row-txt small{font-size:13px;color:var(--sub);line-height:1.35}
+.ui-row-end{flex:none;display:flex;align-items:center;gap:8px}
+.ui-note{margin:8px 0 0;font-size:12.5px;color:var(--sub);display:flex;gap:8px;align-items:flex-start}
+.ui-note .ui-ic{margin-top:1px;color:var(--ui-orange)}
+
+/* Buttons: solid Si Blue pill, big and clear */
+.ui-btn,body:not(.page-auth):not(.page-welcome) :is(.btn.primary,.btn-primary,.btn-call){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 18px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:800 14.5px/1 var(--f-body,inherit);text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
+.ui-btn:is(:hover,:focus-visible),body:not(.page-auth):not(.page-welcome) :is(.btn.primary,.btn-primary,.btn-call):is(:hover,:focus-visible){background:#1F57E6}
+.ui-btn.block{display:flex;width:100%;min-height:46px;font-size:16px}
+.ui-btn.red{background:var(--ui-red)}
+.ui-btn.red:hover{background:#D82E2E}
+.ui-btn.sm{min-height:34px;padding:0 15px;font-size:14px}
+.ui-link{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.ui-add{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--blue);font-weight:800;font-size:14.5px;text-decoration:none}
+.ui-add .ui-ic{width:20px;height:20px;color:var(--blue)}
+
+/* Today: quick-log chips, banner */
+.ui-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.ui-chips::-webkit-scrollbar{display:none}
+.ui-chips form{margin:0;flex:none}
+.ui-chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:0;border-radius:999px;background:#F6EFE6;color:var(--text);font:700 13.5px/1 var(--f-body,inherit);cursor:pointer;text-decoration:none;white-space:nowrap}
+.ui-chip .ui-ic{width:19px;height:19px}
+.ui-chip.is-done{background:var(--ui-blue-soft);color:var(--blue)}
+.ui-banner{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:16px;background:#FFF3E0;border:1.5px solid #F4C78F;font-size:13.5px;font-weight:600;line-height:1.35}
+.ui-banner .ui-ic{margin-top:2px;color:var(--ui-orange)}
+.ui-banner.is-blue{background:#EEF3FF;border-color:#C9D9FF}
+.ui-banner.is-blue .ui-ic{color:var(--blue)}
+.ui-split{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ui-big{font-size:16px;font-weight:800}
+
+/* Health summary cards: icon, label+value, action on the right */
+.ui-stat{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:20px;background:#fff;box-shadow:var(--ui-card-shadow);color:inherit;text-decoration:none}
+.ui-stat .ui-ic{width:28px;height:28px}
+.ui-stat-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.ui-stat-txt b{font-size:17px;font-weight:800;line-height:1.15}
+.ui-stat-txt b small{font-size:inherit}
+.ui-stat-txt span{font-size:12.5px;color:var(--sub);line-height:1.35}
+
+/* Expenses: bars */
+.ui-bars{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:6px;height:120px;padding-top:20px;position:relative;margin-top:4px}
+.ui-bars i{display:block;border-radius:6px 6px 3px 3px;background:#F3E3D3;min-height:5px;position:relative}
+.ui-bars i.is-top{background:var(--ui-orange)}
+.ui-bars i b{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--ui-orange)}
+.ui-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--sub);text-align:center}
+
+/* Lost pet */
+.ui-safe{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.ui-safe .ui-dot{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#CDEFD9;color:#1F9D6B}
+.ui-safe b{font-size:19px;font-weight:800;line-height:1.15}
+.ui-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+.ui-toggle b{font-size:15px;font-weight:800;display:block}
+.ui-toggle small{font-size:12.5px;color:var(--sub)}
+.ui-switch{position:relative;flex:none;width:58px;height:34px;border-radius:999px;background:#9AA7A4;border:0;cursor:pointer;transition:background .15s}
+.ui-switch::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.ui-switch[aria-checked="true"]{background:var(--blue)}
+.ui-switch[aria-checked="true"]::after{transform:translateX(24px)}
+.ui-field-dash{display:block;padding:12px 14px;margin-top:8px;border:2px dashed #CBBFB0;border-radius:14px;font-size:15px;color:var(--sub)}
+.ui-field-dash b{color:var(--text);font-weight:800}
+
+/* Routines: coloured tiles with a Log button */
+.ui-rt{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0;background:#fff;border-radius:20px;box-shadow:var(--ui-card-shadow)}
+.ui-rt-txt{flex:1;min-width:0}
+.ui-rt-txt b{display:block;font-size:16.5px;font-weight:800;line-height:1.2}
+.ui-rt-txt small{display:block;margin-top:2px;font-size:12.5px;color:var(--sub)}
+.ui-pill{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--ui-orange-soft);color:#B55A12;font-size:11px;font-weight:800;vertical-align:middle}
+.ui-stack{display:flex;flex-direction:column;gap:14px}
+
+/* Page rhythm */
+.pad.stack{gap:14px}
+.page-has-fab{padding-bottom:96px}
+
+/* The floating SIPO: round face + blue pill */
+.sipo-fab{box-shadow:0 8px 22px rgba(46,106,255,.35)!important;font-weight:800}
+
+
+.ui-map{border-radius:20px;overflow:hidden;margin:0!important;height:190px}
+.rt-tile{border:0!important;border-radius:20px!important;background:#FFF6EA!important}
+.ui-avatar img{background:#FFF3E4}
+.ui-btn,.ui-chip{white-space:nowrap}
+.page-welcome .btn.primary{font-weight:800}
+
+.has-pg-head .topbar{min-height:56px}
+.rt-tile b{font-size:15px}.rt-tile small{font-size:12px}
+.ui-card .ui-big[style]{font-size:inherit}
+@media (max-width:360px){.pg-title{font-size:27px}.pg-pet{font-size:22px}.ui-avatar{width:72px;height:72px}}
+.side-menu li a img.side-role{width:46px!important;height:46px!important}
+.sipo-fab.is-role img{background:transparent!important;padding:0!important;border-radius:12px}
+/* One readable size everywhere (the reference screens): body 14px, card titles 17-20px */
+[data-skin="friendly"] .care-card :is(p,.sub,li){font-size:14px;line-height:1.45}
+[data-skin="friendly"] :is(.care-card,.care-status,.box)>h2,[data-skin="friendly"] .care-status h2{font-size:19px}
+[data-skin="friendly"] .care-card h3:not(.label){font-size:17px}
+[data-skin="friendly"] .meta,[data-skin="friendly"] small{font-size:12.5px}
+[data-skin="friendly"] .btn{font-size:14.5px;min-height:40px}
+
+/* ---- Exact to the reference screens ---- */
+.pg-head{display:block;min-height:0;padding:0 2px}
+.pg-head .pg-title{font-size:32px;font-weight:800}
+.pg-head .pg-pet{font-size:27px;font-weight:800}
+.pg-head.is-center,.pg-head.is-center-plain{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:-44px}
+.pg-head.is-center .pg-pet,.pg-head.is-center-plain .pg-pet{margin:0}
+.pg-head.is-center-plain .pg-pet{font-size:20px;font-weight:600}
+.pg-head.is-center .ui-avatar{width:104px;height:104px;border-width:4px}
+.pg-pet-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.pg-head.is-inline .ui-avatar{width:60px;height:60px;border:0;box-shadow:none}
+.pg-head.is-inline .pg-pet{font-size:26px;font-weight:600}
+.pg-head.is-today .pg-pet{font-size:30px;font-weight:800}
+.pg-head.is-today .ui-avatar{width:50px;height:50px;border-width:2px}
+.pg-head.is-left{display:flex;align-items:center;gap:16px}
+.pg-head.is-left .ui-avatar{width:88px;height:88px}
+.pg-head.is-left .pg-pet{font-size:19px;font-weight:600;margin-top:2px}
+.ui-avatar.is-sm .ui-avatar-add,.pg-head.is-left .ui-avatar-add{display:none}
+.ui-avatar.is-sm .ui-avatar-plus{width:24px;height:24px}
+.ui-avatar.is-sm .ui-avatar-plus .ui-ic{width:16px;height:16px}
+
+/* Health cards */
+.hs{gap:10px}
+.hs .ui-stat{padding:13px 16px;gap:14px}
+.hs .ui-stat .ui-ic{width:28px;height:28px}
+.hs .ui-stat-txt b{font-size:17px;font-weight:700}
+.hs .ui-stat-txt b.is-light{font-weight:600}
+.hs .ui-stat-txt em{font-style:normal;font-size:14px;font-weight:700;color:var(--text);line-height:1.2}
+.hs .ui-stat-txt span{font-size:12.5px}
+.hs .ui-stat.is-one{padding-top:10px;padding-bottom:10px}
+.ui-addlink{flex:none;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ui-foot{display:flex;gap:6px;align-items:center;justify-content:center;margin:2px 0 0;font-size:12px;color:var(--sub);text-align:center}
+
+/* Today: plain icons in the plan, like the reference */
+.is-plan .ui-tile{background:none!important;width:34px;height:34px;border-radius:0}
+.is-plan .ui-tile .ui-ic{width:30px;height:30px}
+.is-plan .ui-row{padding:9px 0}
+.is-plan .ui-row-txt b{font-size:15.5px;font-weight:700}
+.is-plan .ui-row-txt small{font-size:13px;color:var(--text)}
+.ui-kcal{font-size:14px!important;font-weight:600!important;color:var(--text)}
+.ui-kcal span{color:var(--blue);font-weight:800}
+
+/* Routines: pill above the Log button */
+.ui-rt-end{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ui-rt .ui-tile{width:46px;height:46px;border-radius:12px}
+
+/* Add a reminder: fields fit the card */
+.rt-add .fin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.rt-add .fin-grid label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700;color:var(--sub)}
+.rt-add summary{cursor:pointer;list-style:none;min-height:auto}
+.rt-add summary::-webkit-details-marker{display:none}
+.rt-add .btn.primary{min-height:46px;width:100%}
+/* Form fields everywhere: one height, one look (iOS date and time pickers ignore height without this) */
+.fin-grid :is(input,select),.rt-add :is(input,select){-webkit-appearance:none!important;appearance:none!important;display:block;width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;height:48px!important;min-height:48px;margin:0;padding:0 14px!important;border:1.5px solid var(--edge)!important;border-radius:14px!important;background:#fff!important;color:var(--text);font-family:var(--f-body,inherit);font-size:16px!important;font-weight:600;line-height:normal;text-align:left}
+/* iOS: centre the date and time text vertically */
+.fin-grid input:is([type=date],[type=time]){display:flex!important;align-items:center;padding-top:0!important;padding-bottom:0!important}
+.fin-grid input::-webkit-date-and-time-value{min-height:1.4em}
+.fin-grid input::-webkit-date-and-time-value{text-align:left;margin:0}
+.fin-grid :is(input,select):focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+
+/* Ask SIPO: always SIPO's face in a white circle */
+.sipo-fab.is-head img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;padding:2px;box-sizing:border-box}
+.ui-wprompt{font-size:15px;font-weight:600;line-height:1.3}
+
+/* The menu button steps aside while the page is scrolled, so it never sits on the title */
+.menu-btn{transition:opacity .18s ease,transform .18s ease}
+body.is-scrolled .menu-btn{opacity:0;transform:translateY(-8px);pointer-events:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rt-add-sum{display:block;cursor:pointer;list-style:none}
+.rt-add-sum::-webkit-details-marker{display:none}
+/* the whole card row opens the form, not only the words */
+[data-skin="friendly"] .rt-add{padding:0!important}
+.rt-add-sum{padding:14px 16px}
+.rt-add>form,.rt-add>p{margin-left:16px!important;margin-right:16px!important}
+.rt-add>p{padding-bottom:14px}
+
+/* Daily page */
+.dl>h2{font-size:20px!important}
+.dl-log{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
+.dl-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;border:0;border-radius:16px;background:#FBF6EF;color:var(--text);font:700 12.5px/1.1 var(--f-body,inherit);cursor:pointer;transition:transform .12s ease,background .12s}
+.dl-tile:active{transform:scale(.96);background:#F4ECE1}
+.dl-tile:disabled{opacity:.5}
+.dl-tile .ui-tile{width:40px;height:40px;border-radius:12px}
+.dl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.dl-stats>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:16px;background:#FBF6EF}
+.dl-stats b{font-size:24px;font-weight:800;line-height:1.1}
+.dl-stats small{font-size:12px;color:var(--sub);font-weight:600}
+.dl-chart{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:14px;padding:0 2px}
+.dl-bar{flex:1;height:100%;display:flex;align-items:flex-end}
+.dl-stack{width:100%;display:flex;flex-direction:column;border-radius:6px 6px 3px 3px;overflow:hidden;background:#F1E6D8;min-height:3px}
+.dl-stack i{display:block;min-height:3px}
+.dl-bar.is-today .dl-stack{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--blue)}
+.b-pee{background:var(--blue)}.b-poop{background:#F2A65A}
+.dl-axis{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600;color:var(--sub)}
+.dl-legend{display:flex;gap:14px;margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--sub)}
+.dl-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dl-walk{display:flex;align-items:center;gap:12px}
+.dl-meter{height:10px;border-radius:999px;background:#EEF3FF;overflow:hidden;margin-top:12px}
+.dl-meter span{display:block;height:100%;border-radius:999px;background:var(--blue)}
+.dl-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:90px;margin-top:14px}
+.dl-week span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.dl-week i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:#DCE7FF;min-height:3px}
+.dl-week i.is-goal{background:var(--blue)}
+.dl-week small{font-size:11px;font-weight:700;color:var(--sub)}
+.dl-manual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.dl-manual label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700;color:var(--sub)}
+.dl-manual label small{font-weight:500}
+.dl-manual input{-webkit-appearance:none;appearance:none;width:100%;box-sizing:border-box;height:46px;padding:0 12px;border:1.5px solid var(--edge);border-radius:14px;background:#fff;color:var(--text);font:600 16px var(--f-body,inherit)}
+.dl-manual .ui-btn{min-height:46px}
+.dl-pill{flex:none;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800}
+.dl-pill.is-green{background:var(--ui-green-soft);color:#16774F}
+.dl-pill.is-orange{background:var(--ui-orange-soft);color:#B55A12}
+.dl-pill.is-red{background:var(--ui-red-soft);color:#B4232A}
+.dl .ui-row .ui-tile{width:42px;height:42px;border-radius:12px}
+.dl .ui-row-txt b{font-size:15.5px}
+.dl-manual input{background:#fff!important;border:1.5px solid var(--edge)!important;border-radius:14px!important;font-size:16px!important;height:46px!important;padding:0 12px!important}
+.page-care .daily-tabs{margin:2px 0 4px}
