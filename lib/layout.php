@@ -75,7 +75,7 @@ function rrp_layout_head(string $title, array $opts = []): void
     $desc = $opts['description'] ?? 'siPaw by NAKILAB — AI pet care companion and community for pet owners.';
     $extra = $opts['extra_head'] ?? '';
     $canonical = $opts['canonical'] ?? (rrp_config_ready() ? rrp_app_url() : 'https://sipaw.nakilab.com/');
-    $bodyClass = trim((string) ($opts['body_class'] ?? ''));
+    $bodyClass = trim((string) ($opts['body_class'] ?? '') . (isset($_GET['embed']) ? ' is-embed' : '')); // opened from the app's More list
     if (!headers_sent()) {
         header_remove('X-Powered-By');
         // Only the app's own clean-URL check asks for this (QA B17: don't leak file names to everyone).

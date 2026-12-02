@@ -288,3 +288,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-form :is(input:not([type=checkbox]),select){font-size:16px!important;font-weight:600!important;height:48px!important;padding:0 14px!important}
 .st-danger .sub{font-size:14px!important;line-height:1.45}
 .st-form :is(input,select){margin:0!important}.st-form label{margin:0!important}
+.is-embed .menu-btn{display:none!important}.is-embed .pg-head.is-center{margin-top:0}
+.is-embed .topbar{display:none!important}.is-embed .app-main>.pad:first-of-type{padding-top:4px}
