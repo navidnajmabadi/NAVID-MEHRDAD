@@ -81,137 +81,131 @@ $csrf = rrp_csrf_token();
 
 rrp_layout_head('Settings — SIPAW', [
     'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" />',
-    'body_class' => 'page-care',
+    'body_class' => 'page-care page-settings has-pg-head',
 ]);
 rrp_app_start(['nav' => 'settings']);
+$meName = trim((string) ($owner['nickname'] ?? '')) ?: (string) ($owner['name'] ?? 'You');
+$chev = '<svg class="st-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+$row = static function (string $href, string $icon, string $color, string $title, string $detail = '') use ($chev): string {
+    return '<a class="ui-row st-row" href="' . rrp_h($href) . '"><span class="ui-tile t-' . $color . '">' . rrp_ui_icon($icon, $color, 22) . '</span><span class="ui-row-txt"><b>' . rrp_h($title) . '</b>' . ($detail !== '' ? '<small>' . rrp_h($detail) . '</small>' : '') . '</span>' . $chev . '</a>';
+};
 ?>
-<div class="topbar">
-  <span></span>
-  <div class="center"><h2>Settings</h2></div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
-<div class="pad stack care-page">
+<div class="topbar"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
+<div class="pad stack care-page page-has-fab">
   <?php rrp_render_flash(); ?>
+  <?php rrp_ui_head('Settings', ['id' => 0, 'name' => $meName, 'image_path' => $owner['avatar_path'] ?? null], ['layout' => 'center', 'avatar_attrs' => 'data-me-photo']); ?>
+  <p class="st-email"><?= rrp_h((string) ($owner['email'] ?? '')) ?></p>
 
-  <a class="care-status set-me" href="account.php">
-    <?php if (!empty($owner['avatar_path'])): ?><img class="avatar" src="<?= rrp_h($owner['avatar_path']) ?>" alt="" width="40" height="40" /><?php else: ?><span class="avatar"><?= rrp_h($initial) ?></span><?php endif; ?>
-    <div>
-      <h2><?= rrp_h((string) ($owner['name'] ?? 'Your profile')) ?></h2>
-      <p class="sub"><?= rrp_h((string) ($owner['email'] ?? '')) ?> · Edit profile, phone and address</p>
-    </div>
-  </a>
-
-  <?php if ($nav['lost_active']): ?>
-    <a class="btn set-lost" href="lost.php">🚨 Lost mode is on. Open it</a>
-  <?php elseif ($pets): ?>
-    <a class="btn set-lost" href="lost.php">🚨 My pet is lost</a>
+  <?php if ($pets): ?>
+    <a class="ui-btn red block" href="lost.php"><?= rrp_ui_icon('alert', 'ink', 20) ?><?= $nav['lost_active'] ? 'Lost mode is on. Open it' : 'My pet is lost' ?></a>
   <?php endif; ?>
 
-  <section class="care-card">
-    <h3 class="label">My pets</h3>
-    <ul class="set-list">
-      <?php foreach ($pets as $p): ?>
-        <li><a href="pet-profile.php?id=<?= (int) $p['id'] ?>"><?php rrp_pet_avatar(rrp_sipo_pet_brief($p)); ?><span><b><?= rrp_h($p['name']) ?></b><small class="meta"><?= rrp_h(ucfirst((string) ($p['type'] ?? ''))) ?><?= !empty($p['breed']) ? ' · ' . rrp_h($p['breed']) : '' ?></small></span><i aria-hidden="true">›</i></a></li>
-      <?php endforeach; ?>
-    </ul>
+  <section class="ui-card st-card">
+    <h2>My pets</h2>
+    <?php foreach ($pets as $p): ?>
+      <a class="ui-row st-row" href="pet-profile.php?id=<?= (int) $p['id'] ?>"><?= rrp_ui_avatar($p, 'sm', 'tabindex="-1"') ?><span class="ui-row-txt"><b><?= rrp_h($p['name']) ?></b><small><?= rrp_h(ucfirst((string) ($p['type'] ?? ''))) ?><?= !empty($p['breed']) ? ' · ' . rrp_h($p['breed']) : '' ?></small></span><?= $chev ?></a>
+    <?php endforeach; ?>
     <?php if ($canAdd): ?>
-      <a class="btn primary" href="si-chat.php?new=1" style="margin-top:10px">➕ Add a new pet</a>
-      <p class="meta">SIPO sets up the new profile with you 🐾</p>
+      <a class="ui-add" href="si-chat.php?new=1"><?= rrp_ui_icon('plus', 'blue', 20) ?>Add a new pet</a>
     <?php else: ?>
-      <p class="sub">Free includes 1 pet for now. <a class="link" href="plus.php">Plus adds up to 3</a></p>
+      <p class="ui-note"><?= rrp_ui_icon('info', 'orange', 16) ?> Free includes 1 pet. <a class="ui-link" href="plus.php">Plus adds up to 3</a></p>
     <?php endif; ?>
   </section>
 
-  <section class="care-card">
-    <h3 class="label">App</h3>
-    <ul class="set-list">
-      <li><a href="alerts.php"><span>🔔</span><span><b>Notifications</b><small class="meta"><?= $nav['unread'] ? (int) $nav['unread'] . ' unread' : 'All caught up' ?></small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="area.php"><span>📍</span><span><b>Home area</b><small class="meta">Used for nearby Lost mode alerts</small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="billing.php"><span>⭐</span><span><b><?= $plan === 'plus' ? 'Plus and billing' : 'Plus and billing' ?></b><small class="meta"><?= $plan === 'plus' ? 'Card, payments and invoices' : 'See Plus, pay, invoices' ?></small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="rewards.php"><span>🐾</span><span><b>Rewards</b><small class="meta">Paw coins and invite friends</small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="dashboard.php"><span>🏠</span><span><b>Home overview</b><small class="meta">All pets on one screen</small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="tour.php"><span>👋</span><span><b>Take the tour</b><small class="meta">See what SIPAW can do. Nothing on your account is changed</small></span><i aria-hidden="true">›</i></a></li>
-      <li><a href="support.php"><span>💬</span><span><b>Help and support</b><small class="meta">Your tickets and replies · we reply within 7 days</small></span><i aria-hidden="true">›</i></a></li>
-      <?php if (rrp_is_super_owner($owner)): ?><li><a href="<?= rrp_h(rrp_asset('admin/')) ?>"><span>🛠️</span><span><b>Admin</b></span><i aria-hidden="true">›</i></a></li><?php endif; ?>
-    </ul>
+  <section class="ui-card st-card">
+    <h2>App</h2>
+    <?= $row('alerts.php', 'bell', 'orange', 'Notifications', $nav['unread'] ? (int) $nav['unread'] . ' unread' : 'All caught up') ?>
+    <?= $row('area.php', 'pin', 'red', 'Home area', 'Used for nearby Lost pet alerts') ?>
+    <?= $row('billing.php', 'wallet', 'green', 'Plus and billing', $plan === 'plus' ? 'Plan, payments and receipts' : 'Subscribe, payments and receipts') ?>
+    <?= $row('rewards.php', 'paw', 'orange', 'Rewards', 'Paw coins and invite friends') ?>
+    <?= $row('tour.php', 'bulb', 'blue', 'Take the tour', 'See what SIPAW can do') ?>
+    <?= $row('support.php', 'chat', 'blue', 'Help and support', 'We reply within 7 days') ?>
+    <?php if (rrp_is_super_owner($owner)): ?><?= $row(rrp_asset('admin/'), 'shield', 'green', 'Admin') ?><?php endif; ?>
+  </section>
+
+  <section class="ui-card st-card" id="profile">
+    <h2>Your profile</h2>
+    <form method="post" enctype="multipart/form-data" id="photoForm" hidden>
+      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="photo" />
+      <input id="pfPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-crop hidden />
+      <button type="submit" name="remove" value="1" id="pfRemove">Remove</button>
+    </form>
+    <form method="post" class="st-form">
+      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="profile" />
+      <label>Name<input name="name" required maxlength="80" value="<?= rrp_h($meName) ?>" autocomplete="nickname" /></label>
+      <?php $pfCode = rrp_onb_country_code((string) ($owner['country'] ?? '')); ?>
+      <label>Country<select name="country">
+        <option value="">Not set</option>
+        <?php foreach (rrp_onb_countries() as $code => $cname): ?><option value="<?= rrp_h($code) ?>" <?= $pfCode === $code ? 'selected' : '' ?>><?= rrp_h($cname) ?></option><?php endforeach; ?>
+      </select></label>
+      <label>City<input name="city" maxlength="80" value="<?= rrp_h((string) ($owner['city'] ?? '')) ?>" autocomplete="address-level2" /></label>
+      <button class="ui-btn block" type="submit">Save profile</button>
+    </form>
+    <?php if (!empty($owner['avatar_path'])): ?><p class="st-links"><button type="button" class="ui-link st-linkbtn" data-crop-adjust="pfPhoto" data-src="<?= rrp_h($owner['avatar_path']) ?>">Adjust photo</button><button type="submit" form="photoForm" name="remove" value="1" class="ui-link st-linkbtn is-red">Remove photo</button></p><?php endif; ?>
+    <?= $row('account.php', 'doc', 'blue', 'Phone and address', 'Shown only on a Lost pet poster if you choose') ?>
+  </section>
+
+  <section class="ui-card st-card" id="reports">
+    <h2>Health report by email</h2>
+    <form method="post" class="ui-toggle">
+      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="report_pref" />
+      <span><b>Weekly report</b><small>Every Sunday: walks, potty, weight, vaccines and lab flags</small></span>
+      <?php $on = !empty($owner['report_weekly']); ?>
+      <?php if (!$on): ?><input type="hidden" name="report_weekly" value="1" /><?php endif; ?>
+      <button type="submit" class="ui-switch" role="switch" aria-checked="<?= $on ? 'true' : 'false' ?>" aria-label="Weekly report"></button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="report_test" />
+      <button type="submit" class="ui-add st-linkbtn"><?= rrp_ui_icon('doc', 'blue', 20) ?>Send me one now</button>
+    </form>
   </section>
 
   <?php $tzNow = (string) ($owner['timezone'] ?? '') ?: rrp_sipo_owner_tz($owner)->getName(); $tzAuto = (int) ($owner['timezone_auto'] ?? 1) === 1; ?>
-  <section class="care-card" id="timezone">
-    <h3 class="label">Time zone</h3>
-    <p class="sub">Reminders, chat times and "good morning" use <b><?= rrp_h($tzNow) ?></b> · <?= rrp_h(rrp_sipo_local_now($owner)->format('H:i')) ?> now<?= $tzAuto ? ' (follows your phone)' : ' (fixed)' ?>.</p>
-    <form method="post" class="fin-grid" style="margin-top:10px">
+  <details class="ui-card st-card st-more" id="timezone">
+    <summary><span class="ui-tile t-blue"><?= rrp_ui_icon('calendar', 'blue', 22) ?></span><span class="ui-row-txt"><b>Time zone</b><small><?= rrp_h(str_replace('_', ' ', $tzNow)) ?> · <?= rrp_h(rrp_sipo_local_now($owner)->format('H:i')) ?> now<?= $tzAuto ? ' · follows your phone' : '' ?></small></span><?= $chev ?></summary>
+    <form method="post" class="st-form">
       <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="timezone" />
-      <label style="grid-column:1/-1">Zone<select name="tz">
+      <label>Zone<select name="tz">
         <?php foreach (DateTimeZone::listIdentifiers() as $z): ?><option value="<?= rrp_h($z) ?>"<?= $z === $tzNow ? ' selected' : '' ?>><?= rrp_h(str_replace('_', ' ', $z)) ?></option><?php endforeach; ?>
       </select></label>
-      <label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="auto" value="1"<?= $tzAuto ? ' checked' : '' ?> style="min-height:0" /> Follow my phone's time zone automatically</label>
-      <button class="btn primary" type="submit" style="grid-column:1/-1">Save time zone</button>
+      <label class="st-check"><input type="checkbox" name="auto" value="1"<?= $tzAuto ? ' checked' : '' ?> /> Follow my phone’s time zone</label>
+      <button class="ui-btn block" type="submit">Save time zone</button>
     </form>
-  </section>
+  </details>
 
-  <section class="care-card" id="profile">
-    <h3 class="label">Your profile</h3>
-    <form method="post" enctype="multipart/form-data" class="set-photo" id="photoForm">
-      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="photo" />
-      <?php if (!empty($owner['avatar_path'])): ?><img class="avatar" src="<?= rrp_h($owner['avatar_path']) ?>" alt="Your photo" width="64" height="64" /><?php else: ?><span class="avatar" aria-hidden="true"><?= rrp_h($initial) ?></span><?php endif; ?>
-      <div>
-        <label class="btn outline" for="pfPhoto">Change photo</label>
-        <input id="pfPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-crop hidden />
-        <?php if (!empty($owner['avatar_path'])): ?><button class="btn outline" type="button" data-crop-adjust="pfPhoto" data-src="<?= rrp_h($owner['avatar_path']) ?>">Adjust</button><button class="btn outline" type="submit" name="remove" value="1">Remove</button><?php endif; ?>
-      </div>
-    </form>
-    <form method="post" class="auth-form" style="padding:0">
-      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="profile" />
-      <div class="field"><label for="pfName">Name</label><div class="in"><input id="pfName" name="name" required maxlength="80" value="<?= rrp_h(trim((string) ($owner['nickname'] ?? '')) ?: (string) ($owner['name'] ?? '')) ?>" /></div></div>
-      <?php $pfCode = rrp_onb_country_code((string) ($owner['country'] ?? '')); ?>
-      <div class="field"><label for="pfCountry">Country</label><div class="in"><select id="pfCountry" name="country">
-        <option value="">Not set</option>
-        <?php foreach (rrp_onb_countries() as $code => $cname): ?><option value="<?= rrp_h($code) ?>" <?= $pfCode === $code ? 'selected' : '' ?>><?= rrp_h($cname) ?></option><?php endforeach; ?>
-      </select></div></div>
-      <div class="field"><label for="pfCity">City</label><div class="in"><input id="pfCity" name="city" maxlength="80" value="<?= rrp_h((string) ($owner['city'] ?? '')) ?>" /></div></div>
-      <button class="btn secondary" type="submit">Save profile</button>
-    </form>
-  </section>
-
-  <section class="care-card" id="reports">
-    <h3 class="label">Health report by email</h3>
-    <p class="meta" style="margin:0 0 10px">Every Sunday SIPO emails you how each pet did: walks, potty, weight trend, vaccines and lab flags, plus a caring note.</p>
-    <form method="post" class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="report_pref" />
-      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="report_weekly" value="1" <?= !empty($owner['report_weekly']) ? 'checked' : '' ?> onchange="this.form.submit()" /> Send me the weekly report</label>
-    </form>
-    <form method="post" style="margin-top:10px">
-      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="report_test" />
-      <button type="submit" class="btn btn-secondary">Send me one now</button>
-    </form>
-  </section>
-
-  <details class="care-card set-sec" <?= $pwError ? 'open' : '' ?>>
-    <summary class="label">🔒 Change password</summary>
+  <details class="ui-card st-card st-more" <?= $pwError ? 'open' : '' ?>>
+    <summary><span class="ui-tile t-orange"><?= rrp_ui_icon('shield', 'orange', 22) ?></span><span class="ui-row-txt"><b>Change password</b><small>At least 8 characters</small></span><?= $chev ?></summary>
     <?php if ($pwError): ?><div class="flash flash-error" role="alert"><?= rrp_h($pwError) ?></div><?php endif; ?>
-    <form method="post" class="fin-grid set-pw">
+    <form method="post" class="st-form">
       <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="password" />
       <label>Current password<input type="password" name="current" required autocomplete="current-password" /></label>
       <label>New password<input type="password" name="new" required minlength="8" autocomplete="new-password" /></label>
       <label>Repeat new password<input type="password" name="new2" required minlength="8" autocomplete="new-password" /></label>
-      <button class="btn primary" type="submit">Save password</button>
+      <button class="ui-btn block" type="submit">Save password</button>
     </form>
-    <p class="meta">Forgot it? <a class="link" href="forgot-password.php">Get a reset link by email</a></p>
+    <p class="ui-note">Forgot it? <a class="ui-link" href="forgot-password.php">Get a reset link by email</a></p>
   </details>
 
-  <a class="btn outline" href="logout.php">Log out</a>
+  <a class="ui-btn block st-logout" href="logout.php">Log out</a>
 
-  <section class="care-card set-danger" id="danger">
-    <h3 class="label">Danger zone</h3>
-    <p class="sub"><b>Delete my account.</b> This removes your profile, every pet, chats with SIPO, health records, routines, posts and paw coins for good. It cannot be undone.</p>
-    <ol class="meta set-steps"><li>Tap the button. We email <?= rrp_h((string) ($owner['email'] ?? 'you')) ?> a link.</li><li>Open the link within 30 minutes.</li><li>Type DELETE to confirm.</li></ol>
+  <section class="ui-card st-card st-danger" id="danger">
+    <h2>Delete my account</h2>
+    <p class="sub">This removes your profile, every pet, chats with SIPO, health records, routines, posts and paw coins for good. It cannot be undone.</p>
+    <ol class="st-steps"><li>Tap the button. We email <?= rrp_h((string) ($owner['email'] ?? 'you')) ?> a link.</li><li>Open the link within 30 minutes.</li><li>Type DELETE to confirm.</li></ol>
     <form method="post" data-confirm-delete>
       <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="delete_request" />
-      <button class="btn set-delete" type="submit">Delete my account…</button>
+      <button class="ui-btn block st-del" type="submit">Delete my account…</button>
     </form>
   </section>
-  <p class="meta" style="text-align:center"><a class="link" href="legal.php">Terms and privacy</a></p>
+  <p class="st-legal"><a class="ui-link" href="legal.php">Terms and privacy</a></p>
 </div>
+<script>
+(function () {
+  var b = document.querySelector('[data-me-photo]'), f = document.getElementById('pfPhoto');
+  if (b && f) b.addEventListener('click', function () { f.click(); });
+  // The crop step fills the file input; then the photo form is sent.
+  f && f.addEventListener('change', function () { if (f.files && f.files.length && !f.hasAttribute('data-crop')) f.form.submit(); });
+})();
+</script>
 <?php
 rrp_app_end(['nav' => 'settings', 'unread' => $nav['unread'], 'lost_active' => $nav['lost_active']]);
