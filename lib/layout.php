@@ -467,6 +467,7 @@ function rrp_layout_foot(array $opts = []): void
 <script src="<?= rrp_h(rrp_asset('assets/js/pet-switcher.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/install.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/menu.js', true)) ?>" defer></script>
+<script>(function(){var m=document.querySelector('.app-main');if(!m)return;function f(){document.body.classList.toggle('is-scrolled',m.scrollTop>24);}m.addEventListener('scroll',f,{passive:true});f();})();</script>
 <script src="<?= rrp_h(rrp_asset('assets/js/photo-crop.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/bell.js', true)) ?>" defer></script>
 <script src="<?= rrp_h(rrp_asset('assets/js/error-report.js', true)) ?>" defer></script>

@@ -183,11 +183,31 @@
 .ui-rt .ui-tile{width:46px;height:46px;border-radius:12px}
 
 /* Add a reminder: fields fit the card */
-.rt-add .fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rt-add .fin-grid label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px}
-.rt-add .fin-grid :is(input,select){width:100%;box-sizing:border-box;min-width:0;font-size:14px}
-.rt-add summary{cursor:pointer;font-size:14px}
+.rt-add .fin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.rt-add .fin-grid label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700;color:var(--sub)}
+.rt-add summary{cursor:pointer;list-style:none;min-height:auto}
+.rt-add summary::-webkit-details-marker{display:none}
+.rt-add .btn.primary{min-height:46px;width:100%}
+/* Form fields everywhere: one height, one look (iOS date and time pickers ignore height without this) */
+.fin-grid :is(input,select),.rt-add :is(input,select){-webkit-appearance:none!important;appearance:none!important;display:block;width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;height:48px!important;min-height:48px;margin:0;padding:0 14px!important;border:1.5px solid var(--edge)!important;border-radius:14px!important;background:#fff!important;color:var(--text);font-family:var(--f-body,inherit);font-size:16px!important;font-weight:600;line-height:normal;text-align:left}
+/* iOS: centre the date and time text vertically */
+.fin-grid input:is([type=date],[type=time]){display:flex!important;align-items:center;padding-top:0!important;padding-bottom:0!important}
+.fin-grid input::-webkit-date-and-time-value{min-height:1.4em}
+.fin-grid input::-webkit-date-and-time-value{text-align:left;margin:0}
+.fin-grid :is(input,select):focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
 
 /* Ask SIPO: always SIPO's face in a white circle */
 .sipo-fab.is-head img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;padding:2px;box-sizing:border-box}
 .ui-wprompt{font-size:15px;font-weight:600;line-height:1.3}
+
+/* The menu button steps aside while the page is scrolled, so it never sits on the title */
+.menu-btn{transition:opacity .18s ease,transform .18s ease}
+body.is-scrolled .menu-btn{opacity:0;transform:translateY(-8px);pointer-events:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rt-add-sum{display:block;cursor:pointer;list-style:none}
+.rt-add-sum::-webkit-details-marker{display:none}
+/* the whole card row opens the form, not only the words */
+[data-skin="friendly"] .rt-add{padding:0!important}
+.rt-add-sum{padding:14px 16px}
+.rt-add>form,.rt-add>p{margin-left:16px!important;margin-right:16px!important}
+.rt-add>p{padding-bottom:14px}

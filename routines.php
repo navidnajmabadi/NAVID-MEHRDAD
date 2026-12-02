@@ -222,7 +222,7 @@ rrp_app_start(['nav' => 'routines']);
     <p class="ui-banner"><?= rrp_ui_icon('bulb', 'orange', 26) ?><span>Try: “remind me to brush <?= rrp_h($pet['name']) ?>’s teeth every day at 8 PM”</span></p>
 
     <details class="care-card rt-add">
-      <summary class="label">➕ Add a reminder</summary>
+      <summary class="rt-add-sum"><span class="ui-add"><?= rrp_ui_icon('plus', 'blue', 20) ?>Add a reminder</span></summary>
       <form method="post" class="fin-grid" style="margin-top:10px">
         <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="add" />
         <label style="grid-column:1/-1">What<input name="title" maxlength="120" required placeholder="e.g. Nail trim, Flea drops, Vet visit" /></label>
@@ -230,7 +230,7 @@ rrp_app_start(['nav' => 'routines']);
         <label>Time<input type="time" name="time" required value="<?= rrp_h(rrp_sipo_local_now($owner)->modify('+1 hour')->format('H:00')) ?>" /></label>
         <button class="btn primary" type="submit" style="grid-column:1/-1">Add reminder</button>
       </form>
-      <p class="meta">For something every day or week, tell SIPO, e.g. "remind me to brush Rocky's teeth every day at 8 PM".</p>
+      <p class="meta" style="margin-top:10px">For something every day or week, just tell SIPO.</p>
     </details>
 
     <a class="link" href="care.php">See the full care plan</a>
