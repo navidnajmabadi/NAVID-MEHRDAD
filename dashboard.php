@@ -133,7 +133,7 @@ if ($active) {
     }
     try {
         foreach (rrp_care_status($owner, $active) as $s0) {
-            if (($s0['state'] ?? '') === 'unknown') { $unset = $s0; break; }
+            if (($s0['state'] ?? '') === 'unknown' && !preg_match('/vaccin|rabies|lepto|kennel|bordetella/i', (string) $s0['title'])) { $unset = $s0; break; }
         }
         $daily = rrp_daily_today($owner, $active);
     } catch (Throwable $e) {
@@ -169,43 +169,43 @@ rrp_app_start(['nav' => 'settings']);
     </section>
   <?php else: ?>
     <?php $hasPhoto = !empty($active['image_path']); ?>
-    <?php rrp_ui_head('Today', $active, ['date' => $dayLabel, 'sub' => $active['name'] . '’s day', 'today' => true, 'avatar_attrs' => 'data-photo-sheet aria-haspopup="dialog"']); ?>
+    <?php rrp_ui_head('Today', $active, ['date' => $dayLabel, 'sub' => $active['name'] . '’s day', 'layout' => 'today', 'avatar_attrs' => 'data-photo-sheet aria-haspopup="dialog"']); ?>
 
-    <section class="ui-card">
+    <section class="ui-card is-plan">
       <h2>Today’s plan</h2>
       <?php foreach (array_slice($plan, 0, 5) as $p): echo rrp_ui_row($p['icon'], $p['title'], $p['detail'], $p['color']); endforeach; ?>
-      <?php if ($unset): echo rrp_ui_row('shield', (string) $unset['title'], 'Tell SIPO when last done.', 'green', '', 'si-chat.php'); endif; ?>
+      <?php if ($unset): echo rrp_ui_row('shield', (string) $unset['title'], 'tell SIPO when last done.', 'green', '', 'si-chat.php'); endif; ?>
       <?php if (!$plan && !$unset): ?>
         <p class="sub">Nothing planned yet. Ask SIPO to plan <?= rrp_h($active['name']) ?>’s routines.</p>
         <a class="ui-add" href="routines.php"><?= rrp_ui_icon('plus', 'blue', 24) ?> Add a routine</a>
       <?php endif; ?>
       <?php if ($daily): ?>
         <div class="ui-chips" style="margin-top:10px">
-          <?php $ico = ['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush']; foreach ($daily as $kind => $d): ?>
+          <a class="ui-chip" href="si-chat.php?ask=home"><?= rrp_ui_icon('bowl', 'orange', 19) ?>Fed</a>
+          <?php $ico = ['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush']; foreach ($daily as $kind => $d): if ($kind === 'teeth') continue; ?>
             <form method="post" action="routines.php?pet=<?= (int) $activeId ?>">
               <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" /><input type="hidden" name="back" value="dashboard.php" />
               <button type="submit" class="ui-chip<?= $d['count'] ? ' is-done' : '' ?>"><?= rrp_ui_icon($ico[$kind] ?? 'paw', $d['count'] ? 'blue' : 'ink', 22) ?><?= rrp_h($d['label']) ?><?= $d['count'] ? ' ×' . (int) $d['count'] : '' ?></button>
             </form>
           <?php endforeach; ?>
-          <a class="ui-chip" href="care.php"><?= rrp_ui_icon('scale', 'ink', 22) ?>Weighed</a>
+          <a class="ui-chip" href="si-chat.php?ask=home"><?= rrp_ui_icon('pill', 'ink', 19) ?>Meds</a>
+          <a class="ui-chip is-done" href="si-chat.php?ask=health"><?= rrp_ui_icon('scale', 'blue', 19) ?>Weighed</a>
         </div>
       <?php endif; ?>
     </section>
 
     <?php if ($noWeight): ?>
       <section class="ui-card ui-split">
-        <span class="ui-split" style="gap:14px"><?= rrp_ui_icon('scale', 'blue', 40) ?><b class="ui-big" style="font-size:19px">Add <?= rrp_h($active['name']) ?>’s weight to get a calorie target</b></span>
+        <span class="ui-split" style="gap:14px"><?= rrp_ui_icon('scale', 'blue', 34) ?><b class="ui-wprompt">Add <?= rrp_h($active['name']) ?>’s weight to get a calorie target</b></span>
         <a class="ui-btn sm" href="si-chat.php?ask=health">Log weight</a>
       </section>
     <?php endif; ?>
 
     <section class="ui-card">
       <div class="ui-row" style="border:0;padding-top:4px"><?= rrp_ui_icon('walk', 'blue', 34) ?><span class="ui-row-txt"><b style="color:var(--blue)"><?= (int) ($walk['today_minutes'] ?? 0) ?> min today</b></span><a class="ui-link" href="walk.php">Start a walk</a></div>
-      <div class="ui-row"><?= rrp_ui_icon('plate', 'blue', 34) ?><span class="ui-row-txt"><b style="color:var(--blue)"><?= (int) ($food['eaten_kcal'] ?? 0) ?> kcal<?= $noWeight ? '' : '' ?></b><small><?= $noWeight ? 'Add weight to see today’s target' : ($food && $food['percent'] !== null ? (int) $food['percent'] . '% of the day' : 'Today’s food') ?></small></span></div>
-      <?php if (!$due && !$status): ?>
-        <p class="ui-banner" style="margin-top:6px"><?= rrp_ui_icon('info', 'orange', 26) ?><span>No routines set up yet. Tell SIPO when <?= rrp_h($active['name']) ?> was last vaccinated.</span></p>
-      <?php elseif ($status && ($status['state'] ?? '') !== 'good'): ?>
-        <a class="ui-banner" style="margin-top:6px;text-decoration:none;color:inherit" href="care.php"><?= rrp_ui_icon('info', 'orange', 26) ?><span><?= rrp_h($status['headline']) ?></span></a>
+      <div class="ui-row"><?= rrp_ui_icon('plate', 'blue', 34) ?><span class="ui-row-txt"><b class="ui-kcal"><span><?= (int) ($food['eaten_kcal'] ?? 0) ?> kcal</span> — <?= $noWeight ? 'add weight to see today’s target' : ($food && $food['percent'] !== null ? (int) $food['percent'] . '% of the day' : 'today') ?></b></span></div>
+      <?php if (!$due): ?>
+        <p class="ui-banner" style="margin-top:6px"><?= rrp_ui_icon('info', 'orange', 26) ?><span>No routines set up yet — tell SIPO when <?= rrp_h($active['name']) ?> was last vaccinated.</span></p>
       <?php endif; ?>
     </section>
 

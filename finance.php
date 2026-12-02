@@ -48,7 +48,7 @@ rrp_app_start(['nav' => 'settings']);
   <?php if (!$pets): ?>
     <section class="care-card"><p class="sub">Add a pet first, then track food, vet and other costs here.</p><a class="btn primary" href="si-chat.php?new=1" style="margin-top:10px">Add my pet with SIPO</a></section>
   <?php else: ?>
-    <?php rrp_ui_head('Expenses', $petFilter ?: $pets[0], ['sub' => $petFilter ? $petFilter['name'] : (count($pets) > 1 ? 'All pets' : $pets[0]['name'])]); ?>
+    <?php rrp_ui_head('Expenses', $petFilter ?: $pets[0], ['layout' => 'left', 'sub' => $petFilter ? $petFilter['name'] : (count($pets) > 1 ? 'All pets' : $pets[0]['name'])]); ?>
     <?php if (count($pets) > 1): ?>
       <nav class="hd-tabs" aria-label="Pet">
         <a href="finance.php" <?= $petFilter ? '' : 'aria-current="page"' ?>>All pets</a>

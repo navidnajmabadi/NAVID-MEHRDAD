@@ -271,9 +271,8 @@ function rrp_sipo_fab(string $active): void
     if ($me && rrp_access_expired($me)) {
         $href = 'billing.php?trial=ended'; // after the trial, Ask SIPO only opens the Billing page
     }
-    $role = rrp_sipo_role();
-    $mascot = $role ? rrp_sipo_role_url($role) : rrp_asset('assets/mascot/v2/idle-s.webp');
-    echo '<a class="sipo-fab' . ($role ? ' is-role' : '') . '" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
+    $mascot = rrp_asset('assets/mascot/sipo-head.webp', true); // always SIPO's face
+    echo '<a class="sipo-fab is-head" href="' . rrp_h($href) . '" aria-label="Ask SIPO about this page"><img src="' . rrp_h($mascot) . '" alt="" width="40" height="40" /><span>Ask SIPO</span></a>' . "\n";
 }
 
 /**

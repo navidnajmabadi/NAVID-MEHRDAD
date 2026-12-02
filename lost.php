@@ -86,7 +86,7 @@ rrp_app_start(['nav' => 'lost']);
 <?php if (!$pets): ?>
   <div class="pad stack"><div class="box"><p class="sub" style="margin:0">Add a pet before using Lost mode.</p><a class="btn primary" style="margin-top:12px" href="si-chat.php?new=1">Add a pet with SIPO</a></div></div>
 <?php else: ?>
-  <div class="pad" style="padding-bottom:0"><?php rrp_ui_head('Lost Pet', $pet); ?></div>
+  <div class="pad" style="padding-bottom:0"><?php rrp_ui_head('Lost Pet', $pet, ['layout' => 'center-plain']); ?></div>
   <div class="pets" role="group" aria-label="Choose pet" hidden>
     <?php foreach ($pets as $i => $p): ?>
       <a class="petchip" href="lost.php?pet=<?= (int) $p['id'] ?>" aria-pressed="<?= (int) $p['id'] === $petId ? 'true' : 'false' ?>">

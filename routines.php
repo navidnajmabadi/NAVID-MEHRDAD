@@ -161,7 +161,7 @@ rrp_app_start(['nav' => 'routines']);
   <?php if (!$pet): ?>
     <section class="care-card"><p class="sub">Add a pet and SIPO will plan the routines 🐾</p><a class="btn primary" href="si-chat.php?new=1" style="margin-top:10px">Add a pet</a></section>
   <?php else: ?>
-    <?php rrp_ui_head('Routines', $pet); ?>
+    <?php rrp_ui_head('Routines', $pet, ['layout' => 'inline']); ?>
 
     <section class="care-status <?= $groups['overdue'] ? '' : 'is-good' ?>"<?= $groups['overdue'] || $groups['today'] ? '' : ' hidden' ?>>
       <?php rrp_pet_avatar(rrp_sipo_pet_brief($pet)); ?>
@@ -184,8 +184,8 @@ rrp_app_start(['nav' => 'routines']);
       <?php if ($walk && !empty($walk['goal'])): ?>
         <div class="ui-rt"><span class="ui-tile t-green"><?= rrp_ui_icon('walk', 'green', 26) ?></span><span class="ui-rt-txt"><b>Walk — <?= (int) $walk['goal'] ?> min</b><small><?= (int) $walk['today_minutes'] ?> min so far today</small></span><a class="ui-btn sm" href="walk.php">Log</a></div>
       <?php endif; ?>
-      <?php foreach (array_slice($unscheduled, 0, 3) as $u): ?>
-        <div class="ui-rt"><span class="ui-tile t-blue"><?= rrp_ui_icon(rrp_ui_icon_for_title((string) $u['title']), 'blue', 26) ?></span><span class="ui-rt-txt"><b><?= rrp_h((string) $u['title']) ?> <span class="ui-pill">Not set up yet</span></b><small>Tell SIPO when it was last done</small></span><a class="ui-btn sm" href="si-chat.php">Log</a></div>
+      <?php foreach (array_slice(array_values(array_filter($unscheduled, static fn($u) => !preg_match('/vaccin|rabies|lepto|kennel|bordetella/i', (string) $u['title']))), 0, 2) as $u): ?>
+        <div class="ui-rt"><span class="ui-tile t-blue"><?= rrp_ui_icon(rrp_ui_icon_for_title((string) $u['title']), 'blue', 26) ?></span><span class="ui-rt-txt"><b><?= rrp_h((string) $u['title']) ?></b><small>Tell SIPO when it was last done</small></span><span class="ui-rt-end"><span class="ui-pill">Not set up yet</span><a class="ui-btn sm" href="si-chat.php">Log</a></span></div>
       <?php endforeach; ?>
     </div>
     <div class="ui-chips" aria-label="Quick log">
@@ -221,7 +221,7 @@ rrp_app_start(['nav' => 'routines']);
 
     <p class="ui-banner"><?= rrp_ui_icon('bulb', 'orange', 26) ?><span>Try: “remind me to brush <?= rrp_h($pet['name']) ?>’s teeth every day at 8 PM”</span></p>
 
-    <details class="care-card rt-add" <?= ($total + count($daily)) ? '' : 'open' ?>>
+    <details class="care-card rt-add">
       <summary class="label">➕ Add a reminder</summary>
       <form method="post" class="fin-grid" style="margin-top:10px">
         <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="add" />

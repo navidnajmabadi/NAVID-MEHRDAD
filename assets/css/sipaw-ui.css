@@ -136,3 +136,58 @@
 [data-skin="friendly"] .care-card h3:not(.label){font-size:17px}
 [data-skin="friendly"] .meta,[data-skin="friendly"] small{font-size:12.5px}
 [data-skin="friendly"] .btn{font-size:14.5px;min-height:40px}
+
+/* ---- Exact to the reference screens ---- */
+.pg-head{display:block;min-height:0;padding:0 2px}
+.pg-head .pg-title{font-size:32px;font-weight:800}
+.pg-head .pg-pet{font-size:27px;font-weight:800}
+.pg-head.is-center,.pg-head.is-center-plain{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:-44px}
+.pg-head.is-center .pg-pet,.pg-head.is-center-plain .pg-pet{margin:0}
+.pg-head.is-center-plain .pg-pet{font-size:20px;font-weight:600}
+.pg-head.is-center .ui-avatar{width:104px;height:104px;border-width:4px}
+.pg-pet-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.pg-head.is-inline .ui-avatar{width:60px;height:60px;border:0;box-shadow:none}
+.pg-head.is-inline .pg-pet{font-size:26px;font-weight:600}
+.pg-head.is-today .pg-pet{font-size:30px;font-weight:800}
+.pg-head.is-today .ui-avatar{width:50px;height:50px;border-width:2px}
+.pg-head.is-left{display:flex;align-items:center;gap:16px}
+.pg-head.is-left .ui-avatar{width:88px;height:88px}
+.pg-head.is-left .pg-pet{font-size:19px;font-weight:600;margin-top:2px}
+.ui-avatar.is-sm .ui-avatar-add,.pg-head.is-left .ui-avatar-add{display:none}
+.ui-avatar.is-sm .ui-avatar-plus{width:24px;height:24px}
+.ui-avatar.is-sm .ui-avatar-plus .ui-ic{width:16px;height:16px}
+
+/* Health cards */
+.hs{gap:10px}
+.hs .ui-stat{padding:13px 16px;gap:14px}
+.hs .ui-stat .ui-ic{width:28px;height:28px}
+.hs .ui-stat-txt b{font-size:17px;font-weight:700}
+.hs .ui-stat-txt b.is-light{font-weight:600}
+.hs .ui-stat-txt em{font-style:normal;font-size:14px;font-weight:700;color:var(--text);line-height:1.2}
+.hs .ui-stat-txt span{font-size:12.5px}
+.hs .ui-stat.is-one{padding-top:10px;padding-bottom:10px}
+.ui-addlink{flex:none;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.ui-foot{display:flex;gap:6px;align-items:center;justify-content:center;margin:2px 0 0;font-size:12px;color:var(--sub);text-align:center}
+
+/* Today: plain icons in the plan, like the reference */
+.is-plan .ui-tile{background:none!important;width:34px;height:34px;border-radius:0}
+.is-plan .ui-tile .ui-ic{width:30px;height:30px}
+.is-plan .ui-row{padding:9px 0}
+.is-plan .ui-row-txt b{font-size:15.5px;font-weight:700}
+.is-plan .ui-row-txt small{font-size:13px;color:var(--text)}
+.ui-kcal{font-size:14px!important;font-weight:600!important;color:var(--text)}
+.ui-kcal span{color:var(--blue);font-weight:800}
+
+/* Routines: pill above the Log button */
+.ui-rt-end{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ui-rt .ui-tile{width:46px;height:46px;border-radius:12px}
+
+/* Add a reminder: fields fit the card */
+.rt-add .fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rt-add .fin-grid label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px}
+.rt-add .fin-grid :is(input,select){width:100%;box-sizing:border-box;min-width:0;font-size:14px}
+.rt-add summary{cursor:pointer;font-size:14px}
+
+/* Ask SIPO: always SIPO's face in a white circle */
+.sipo-fab.is-head img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;padding:2px;box-sizing:border-box}
+.ui-wprompt{font-size:15px;font-weight:600;line-height:1.3}

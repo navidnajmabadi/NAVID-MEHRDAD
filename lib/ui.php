@@ -10,7 +10,7 @@ declare(strict_types=1);
 const RRP_UI_ICONS = [
     'scale' => '<rect x="4" y="3.5" width="16" height="17" rx="4.5"/><path d="M8.2 9.2a5 4.2 0 0 1 7.6 0"/><path d="M12 9.4l1.5 1.8"/>',
     'calendar' => '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.2h17"/><circle cx="12" cy="15.4" r="1.7" fill="currentColor" stroke="none"/><circle cx="9.3" cy="13.4" r=".8" fill="currentColor" stroke="none"/><circle cx="14.7" cy="13.4" r=".8" fill="currentColor" stroke="none"/>',
-    'syringe' => '<path d="M15 3.5l5.5 5.5M17.2 5.7L7 15.9M4.5 18.5l2.2-2.2M11 9.5l3.5 3.5M9 11.5l1.8 1.8M3.5 20.5l2-.5"/><path d="M13 5.5l5.5 5.5-3 3L10 8.5z"/>',
+    'syringe' => '<g transform="rotate(45 12 12)"><path d="M9 2.5h6M12 2.5v3.5M7.8 6h8.4"/><rect x="9.5" y="6" width="5" height="10" rx="1.2" fill="currentColor" fill-opacity=".16"/><path d="M9.5 9.2h2M9.5 11.6h2M9.5 14h2M12 16v5.5"/></g>',
     'stethoscope' => '<path d="M6 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M10 13v2.5a4.5 4.5 0 0 0 9 0v-1.7"/><circle cx="19" cy="12" r="2"/>',
     'receipt' => '<path d="M6 3.5h12v17l-2.2-1.5L13.6 20.5 12 19l-1.6 1.5L8.2 19 6 20.5z"/><path d="M9.2 8.5h5.6M9.2 12h5.6M9.2 15.3h3"/>',
     'sunbowl' => '<path d="M12 3v1.8M6 5.5l1.2 1.2M18 5.5l-1.2 1.2M3.5 10.5h1.8M18.7 10.5h1.8"/><path d="M4.5 13h15a7.5 6 0 0 1-15 0z"/><path d="M8.5 13a3.5 3.5 0 0 1 7 0"/>',
@@ -75,18 +75,27 @@ function rrp_ui_avatar(array $pet, string $size = 'lg', ?string $extraAttrs = nu
  */
 function rrp_ui_head(string $title, ?array $pet, array $opts = []): void
 {
+    // layout: center (Health: title, name, big photo under), center-plain (Lost: no photo), inline (Routines: small photo beside the name),
+    // left (Expenses: photo left, title and name right), today (Today: date, then the name with a small photo after it)
+    $layout = (string) ($opts['layout'] ?? 'center');
     $sub = (string) ($opts['sub'] ?? ($pet['name'] ?? ''));
-    echo '<header class="pg-head' . (!empty($opts['today']) ? ' is-today' : '') . '">';
+    $attrs = $opts['avatar_attrs'] ?? null;
+    echo '<header class="pg-head is-' . rrp_h($layout) . '">';
+    if ($layout === 'left' && $pet) {
+        echo rrp_ui_avatar($pet, 'md', $attrs);
+    }
     echo '<div class="pg-head-txt"><h1 class="pg-title">' . rrp_h($title) . '</h1>';
     if (!empty($opts['date'])) {
         echo '<p class="pg-date">' . rrp_h((string) $opts['date']) . '</p>';
     }
-    if ($sub !== '') {
+    if ($layout === 'inline' || $layout === 'today') {
+        echo '<div class="pg-pet-row">' . ($layout === 'inline' && $pet ? rrp_ui_avatar($pet, 'sm', $attrs) : '') . '<p class="pg-pet">' . rrp_h($sub) . '</p>' . ($layout === 'today' && $pet ? rrp_ui_avatar($pet, 'sm', $attrs) : '') . '</div>';
+    } elseif ($sub !== '') {
         echo '<p class="pg-pet">' . rrp_h($sub) . '</p>';
     }
     echo '</div>';
-    if ($pet) {
-        echo rrp_ui_avatar($pet, 'lg', $opts['avatar_attrs'] ?? null);
+    if ($layout === 'center' && $pet) {
+        echo rrp_ui_avatar($pet, 'lg', $attrs);
     }
     echo '</header>' . "\n";
 }
