@@ -8,16 +8,21 @@ struct WebScreen: View {
     let path: String
     var title: String? = nil
     @State private var loading = true
+    @State private var shownAt = Date()
+    @State private var reloadToken = 0
 
     var body: some View {
         ZStack {
-            WebContainer(url: api.url(path), loading: $loading)
+            WebContainer(url: api.url(path), loading: $loading, reloadToken: reloadToken)
             if loading { PawLoading().transition(.opacity) }
         }
             .animation(.easeOut(duration: 0.2), value: loading)
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(title ?? "")
             .navigationBarTitleDisplayMode(.inline)
+            // Coming back to a tab after a while shows fresh numbers, not the page from before.
+            .onAppear { if Date().timeIntervalSince(shownAt) > 20 { reloadToken += 1 }; shownAt = Date() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in reloadToken += 1 }
     }
 }
 
@@ -25,6 +30,7 @@ struct WebContainer: UIViewRepresentable {
     let url: URL
     @Binding var loading: Bool
     var onPath: ((String) -> Void)? = nil
+    var reloadToken: Int = 0
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -44,12 +50,19 @@ struct WebContainer: UIViewRepresentable {
         return web
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) { context.coordinator.onPath = onPath }
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.onPath = onPath
+        if reloadToken != context.coordinator.reloadToken {
+            context.coordinator.reloadToken = reloadToken
+            if uiView.url != nil { uiView.reload() }
+        }
+    }
     func makeCoordinator() -> Coordinator { let c = Coordinator(loading: $loading); c.onPath = onPath; return c }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         var loading: Binding<Bool>
         var onPath: ((String) -> Void)?
+        var reloadToken = 0
         init(loading: Binding<Bool>) { self.loading = loading }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { loading.wrappedValue = true }

@@ -26,7 +26,7 @@ rrp_app_start(['nav' => 'health']);
 <div class="topbar care-top"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 
 <div class="pad stack care-page page-has-fab">
-  <?php rrp_ui_head('Daily', $pet, ['layout' => 'inline']); ?>
+  <?php rrp_ui_head('Daily', $pet, ['layout' => 'center']); ?>
   <nav class="daily-tabs" aria-label="Health sections">
     <a href="care.php">Health</a><a href="daily.php" aria-current="page">Daily</a>
   </nav>

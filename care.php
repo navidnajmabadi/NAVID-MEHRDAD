@@ -76,6 +76,9 @@ rrp_app_start(['nav' => 'health']);
 <div class="pad stack care-page">
   <?php rrp_render_flash(); ?>
   <?php rrp_ui_head('Health', $pet, ['layout' => 'center']); ?>
+  <nav class="daily-tabs" aria-label="Health sections">
+    <a href="care.php" aria-current="page">Health</a><?php if (!$locked): ?><a href="daily.php">Daily</a><?php endif; ?>
+  </nav>
   <?php
     $uiAge = rrp_vm_age_label($pet);
     $uiVax = [];
@@ -96,9 +99,6 @@ rrp_app_start(['nav' => 'health']);
     <a class="ui-stat" href="finance.php?pet=<?= (int) $pet['id'] ?>"><?= rrp_ui_icon('receipt', 'orange', 30) ?><span class="ui-stat-txt"><b>Spending</b><span><?= $uiSpent ? rrp_h($uiSpent) : 'Nothing spent yet' ?></span></span></a>
     <?php if (!$uiWeight && !$uiVax): ?><p class="ui-foot"><?= rrp_ui_icon('info', 'orange', 16) ?> No health records yet — add <?= rrp_h($pet['name']) ?>’s weight and first vet visit.</p><?php endif; ?>
   </div>
-  <nav class="daily-tabs" aria-label="Health sections">
-    <a href="care.php" aria-current="page">Health</a><?php if (!$locked): ?><a href="daily.php">Daily</a><?php endif; ?>
-  </nav>
 
   <?php if ($locked): ?>
     <div class="care-card lock-note" role="status">
