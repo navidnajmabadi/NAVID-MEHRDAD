@@ -4,6 +4,7 @@ import StoreKit
 struct MoreView: View {
     @EnvironmentObject var api: API
     @State private var askLogout = false
+    @State private var showPlus = false
 
     var body: some View {
         NavigationStack {
@@ -48,6 +49,9 @@ struct MoreView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showPlus) { PlusView() }
+            .onAppear { if api.openPlus { api.openPlus = false; showPlus = true } }
+            .onChange(of: api.openPlus) { _, now in if now { api.openPlus = false; showPlus = true } }
             .sheet(isPresented: $askLogout) { LogoutSheet().presentationDetents([.medium]) }
         }
     }
@@ -69,9 +73,9 @@ struct PlusView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                RoleIcon(role: .coin, size: 150).frame(maxWidth: .infinity)
-                Text("SIPAW Plus").font(.largeTitle.bold())
-                Text("Everything in SIPAW for your pets: SIPO without limits, up to 3 pets, health and lab results, routines, walks, vet links and Lost pet alerts.").foregroundStyle(.secondary)
+                RoleIcon(role: .coin, size: 110).frame(maxWidth: .infinity)
+                Text("SIPAW Plus").font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(Color(hex: 0xF2873A))
+                Text("Everything in SIPAW for your pets: SIPO without limits, up to 3 pets, health and lab results, routines, walks, vet links and Lost pet alerts.").font(.subheadline).foregroundStyle(.secondary)
 
                 if api.paidPlus {
                     VStack(alignment: .leading, spacing: 6) {
@@ -98,7 +102,10 @@ struct PlusView: View {
 
                 Button("Redeem a code") { redeem = true }.font(.subheadline.weight(.semibold))
                 Button("Restore purchases") { Task { await store.restore() } }.font(.subheadline).disabled(store.busy)
-                Button("Manage or cancel subscription") { openURL(URL(string: "https://apps.apple.com/account/subscriptions")!) }.font(.subheadline)
+                Button { openURL(URL(string: "https://apps.apple.com/account/subscriptions")!) } label: {
+                    Text("Manage or cancel subscription").font(.body.weight(.heavy)).frame(maxWidth: .infinity, minHeight: 48)
+                        .overlay(Capsule().stroke(Theme.text, lineWidth: 2)).foregroundStyle(Theme.text)
+                }
 
                 Text("Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically each month unless it is canceled at least 24 hours before the end of the current period. You can manage or cancel it in Settings, your name, Subscriptions. Prices include any taxes Apple applies in your country.")
                     .font(.caption).foregroundStyle(.secondary)

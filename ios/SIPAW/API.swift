@@ -33,6 +33,8 @@ final class API: ObservableObject {
     @Published var accountToken = ""
     /// False for a brand-new account: the app shows the welcome steps (welcome.php) before anything else.
     @Published var onboarded = true
+    /// Set by the Billing page's "Open Plus" button: the app jumps to More, then SIPAW Plus.
+    @Published var openPlus = false
 
     private(set) var csrf = ""
     private let session: URLSession

@@ -172,35 +172,29 @@ rrp_app_start(['nav' => 'routines']);
       </div>
     </section>
 
-    <?php $dt = rrp_daily_today($owner, $pet); ?>
-    <section class="care-card rt-daily">
-      <h3 class="label">Every day</h3>
-      <div class="rt-tiles">
-        <?php foreach ($dt as $kind => $d): ?>
-          <form method="post" class="rt-tile<?= $d['count'] ? ' is-done' : '' ?>">
-            <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" />
-            <span class="rt-ico" aria-hidden="true"><?= rrp_ui_icon(['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush'][$kind] ?? 'paw', 'orange', 30) ?></span>
-            <b><?= rrp_h($d['label']) ?></b>
-            <small><?= $d['count'] ? (int) $d['count'] . '× today · ' . rrp_h((string) $d['last']) : ($d['usual'] ? 'usually ~' . rrp_h($d['usual']) : 'not yet today') ?></small>
-            <button type="submit" class="btn <?= $d['count'] ? 'outline' : 'primary' ?>" aria-label="Log <?= rrp_h($d['label']) ?>"><?= $d['count'] ? '+1' : 'Log' ?></button>
-          </form>
-        <?php endforeach; ?>
-      </div>
-      <?php if ($daily || ($walk && $walk['goal'])): ?>
-        <ul class="rt-list">
-          <?php if ($walk && $walk['goal']): ?><li><span class="rt-when data"><?= (int) $walk['today_minutes'] ?>/<?= (int) $walk['goal'] ?>m</span><b class="rt-title"><?= rrp_ui_icon('walk', 'blue', 22) ?> Walk goal</b><a class="link" href="walk.php">Start a walk</a></li><?php endif; ?>
-          <?php foreach ($daily as $d): ?><li><span class="rt-when data"><?= rrp_h($d['time']) ?></span><b class="rt-title"><?= rrp_h($d['title']) ?></b><small class="meta"><?= rrp_h($d['note']) ?></small>
-            <?php if (!empty($d['rid'])): ?>
-              <?php if ($d['due_today']): ?>
-                <form method="post" class="rt-acts"><input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="reminder_id" value="<?= (int) $d['rid'] ?>" />
-                  <button class="btn primary" name="act" value="done" type="submit">Done</button></form>
-              <?php else: ?><span class="meta">Done today ✓</span><?php endif; ?>
-            <?php endif; ?></li><?php endforeach; ?>
-        </ul>
+    <?php $dt = rrp_daily_today($owner, $pet); $ico = ['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush']; ?>
+    <div class="ui-stack">
+      <?php if ($meals): $mt = array_map(static fn($f) => substr((string) $f['feed_time'], 0, 5), $meals); sort($mt); $nx = null; $nowT = rrp_sipo_local_now($owner)->format('H:i'); foreach ($mt as $t) { if ($t >= $nowT) { $nx = $t; break; } } ?>
+        <div class="ui-rt"><span class="ui-tile t-orange"><?= rrp_ui_icon('bowl', 'orange', 26) ?></span><span class="ui-rt-txt"><b>Feed — <?= count($meals) ?> time<?= count($meals) === 1 ? '' : 's' ?> a day</b><small><?= $nx ? 'Next: ' . rrp_h(date('g:i A', strtotime($nx))) : 'All done for today' ?></small></span><a class="ui-btn sm" href="si-chat.php?ask=routines">Log</a></div>
       <?php endif; ?>
-    </section>
+      <?php foreach ($dailyRoutines as $dr): ?>
+        <div class="ui-rt"><span class="ui-tile t-red"><?= rrp_ui_icon(rrp_ui_icon_for_title($dr['title']), 'red', 26) ?></span><span class="ui-rt-txt"><b><?= rrp_h($dr['title']) ?> — every day</b><small><?= rrp_h(date('g:i A', strtotime($dr['time']))) ?> · <?= $dr['due_today'] ? 'Today' : 'Done today' ?></small></span>
+          <?php if ($dr['due_today']): ?><form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="reminder_id" value="<?= (int) $dr['id'] ?>" /><button class="ui-btn sm" name="act" value="done" type="submit">Log</button></form><?php endif; ?></div>
+      <?php endforeach; ?>
+      <?php if ($walk && !empty($walk['goal'])): ?>
+        <div class="ui-rt"><span class="ui-tile t-green"><?= rrp_ui_icon('walk', 'green', 26) ?></span><span class="ui-rt-txt"><b>Walk — <?= (int) $walk['goal'] ?> min</b><small><?= (int) $walk['today_minutes'] ?> min so far today</small></span><a class="ui-btn sm" href="walk.php">Log</a></div>
+      <?php endif; ?>
+      <?php foreach (array_slice($unscheduled, 0, 3) as $u): ?>
+        <div class="ui-rt"><span class="ui-tile t-blue"><?= rrp_ui_icon(rrp_ui_icon_for_title((string) $u['title']), 'blue', 26) ?></span><span class="ui-rt-txt"><b><?= rrp_h((string) $u['title']) ?> <span class="ui-pill">Not set up yet</span></b><small>Tell SIPO when it was last done</small></span><a class="ui-btn sm" href="si-chat.php">Log</a></div>
+      <?php endforeach; ?>
+    </div>
+    <div class="ui-chips" aria-label="Quick log">
+      <?php foreach ($dt as $kind => $d): ?>
+        <form method="post"><input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" />
+          <button type="submit" class="ui-chip<?= $d['count'] ? ' is-done' : '' ?>"><?= rrp_ui_icon($ico[$kind] ?? 'paw', $d['count'] ? 'blue' : 'ink', 19) ?><?= rrp_h($d['label']) ?><?= $d['count'] ? ' ×' . (int) $d['count'] : '' ?></button></form>
+      <?php endforeach; ?>
+    </div>
 
-    <h3 class="label rt-sec">Health</h3>
 
     <?php foreach ($groups as $g => $rows): if (!$rows) continue; ?>
       <section class="care-card rt-group rt-<?= $g ?>">
@@ -224,14 +218,6 @@ rrp_app_start(['nav' => 'routines']);
     <?php endforeach; ?>
 
 
-
-    <?php if ($unscheduled): ?>
-      <section class="care-card">
-        <h3 class="label">Not set yet</h3>
-        <p class="sub"><?= rrp_h(implode(' · ', array_slice(array_column($unscheduled, 'title'), 0, 6))) ?></p>
-        <a class="btn outline" href="si-chat.php" style="margin-top:10px">Tell SIPO when they were last done</a>
-      </section>
-    <?php endif; ?>
 
     <p class="ui-banner"><?= rrp_ui_icon('bulb', 'orange', 26) ?><span>Try: “remind me to brush <?= rrp_h($pet['name']) ?>’s teeth every day at 8 PM”</span></p>
 

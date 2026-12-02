@@ -110,7 +110,10 @@ rrp_app_start(['nav' => 'billing']);
   <?php endif; ?>
 
   <?php if (rrp_is_ios_app()): ?>
-  <section class="care-card"><h3 class="label">Plus</h3><p class="sub">Manage Plus in the <b>Plus</b> tab of the app (the last tab, then Plus).</p></section>
+  <section class="care-card"><h3 class="label">SIPAW Plus</h3>
+    <p class="sub">Subscribe, restore, redeem a code, or <b>cancel</b> your subscription on the Plus screen. You can also reach it any time from <b>More → SIPAW Plus</b>.</p>
+    <p style="margin-top:12px"><a class="ui-btn block" href="sipaw://plus">Open SIPAW Plus</a></p>
+    <p class="meta" style="margin-top:8px">Payment goes through your Apple ID. Cancel any time at least 24 hours before renewal.</p></section>
   <?php elseif ($monthly && !$isAdmin): ?>
   <section class="care-card" id="plusPay"
     data-csrf="<?= rrp_h($csrf) ?>" data-app-id="<?= rrp_h($sq['application_id']) ?>" data-location-id="<?= rrp_h($sq['location_id']) ?>"

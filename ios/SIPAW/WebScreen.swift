@@ -84,6 +84,10 @@ struct WebContainer: UIViewRepresentable {
 
         /// Pages of our own site stay in the app; other sites (vet links to maps, legal text) open in Safari.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            if let url = action.request.url, url.scheme == "sipaw", url.host == "plus" {   // "Open Plus" button on the Billing page
+                NotificationCenter.default.post(name: .sipawOpenPlus, object: nil)
+                decisionHandler(.cancel); return
+            }
             guard let url = action.request.url, action.navigationType == .linkActivated, let host = url.host else { decisionHandler(.allow); return }
             if host == Config.baseURL.host { decisionHandler(.allow) } else { UIApplication.shared.open(url); decisionHandler(.cancel) }
         }
@@ -95,3 +99,5 @@ struct SafariSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }
+
+extension Notification.Name { static let sipawOpenPlus = Notification.Name("sipawOpenPlus") }
