@@ -24,6 +24,7 @@ struct WebScreen: View {
 struct WebContainer: UIViewRepresentable {
     let url: URL
     @Binding var loading: Bool
+    var onPath: ((String) -> Void)? = nil
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -43,15 +44,19 @@ struct WebContainer: UIViewRepresentable {
         return web
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
-    func makeCoordinator() -> Coordinator { Coordinator(loading: $loading) }
+    func updateUIView(_ uiView: WKWebView, context: Context) { context.coordinator.onPath = onPath }
+    func makeCoordinator() -> Coordinator { let c = Coordinator(loading: $loading); c.onPath = onPath; return c }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         var loading: Binding<Bool>
+        var onPath: ((String) -> Void)?
         init(loading: Binding<Bool>) { self.loading = loading }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { loading.wrappedValue = true }
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loading.wrappedValue = false }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            loading.wrappedValue = false
+            if let u = webView.url { onPath?((u.lastPathComponent) + (u.query.map { "?" + $0 } ?? "")) }
+        }
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loading.wrappedValue = false }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loading.wrappedValue = false }
 

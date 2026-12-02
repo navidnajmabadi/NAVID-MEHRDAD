@@ -76,24 +76,18 @@ if ($open) {
 $pingOffsets = defined('RRP_LOST_PING_OFFSETS') ? RRP_LOST_PING_OFFSETS : [0, 3600, 10800, 28800];
 $pingCount = $open ? (int) ($open['ping_count'] ?? 0) : 0;
 
-rrp_layout_head('Lost mode — SIPAW', ['extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />']);
+rrp_layout_head('Lost pet — SIPAW', ['body_class' => 'has-pg-head', 'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />']);
 rrp_app_start(['nav' => 'lost']);
 ?>
-<div class="topbar">
-  <a class="iconbtn" href="dashboard.php" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
-  <div class="center">
-    <h2>Lost mode</h2>
-    <?php if ($open): ?><span class="status red data">Active</span><?php else: ?><span class="status idle data">Off</span><?php endif; ?>
-  </div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
+<div class="topbar"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 
 <?php rrp_render_flash(); ?>
 
 <?php if (!$pets): ?>
   <div class="pad stack"><div class="box"><p class="sub" style="margin:0">Add a pet before using Lost mode.</p><a class="btn primary" style="margin-top:12px" href="si-chat.php?new=1">Add a pet with SIPO</a></div></div>
 <?php else: ?>
-  <div class="pets" role="group" aria-label="Choose pet" style="padding-top:8px">
+  <div class="pad" style="padding-bottom:0"><?php rrp_ui_head('Lost Pet', $pet); ?></div>
+  <div class="pets" role="group" aria-label="Choose pet" hidden>
     <?php foreach ($pets as $i => $p): ?>
       <a class="petchip" href="lost.php?pet=<?= (int) $p['id'] ?>" aria-pressed="<?= (int) $p['id'] === $petId ? 'true' : 'false' ?>">
         <span class="ph">
@@ -105,11 +99,14 @@ rrp_app_start(['nav' => 'lost']);
     <?php endforeach; ?>
   </div>
 
-  <div class="mapbox" aria-hidden="true">
+  <div class="pad" style="padding-top:0"><section class="ui-card"><h2 style="font-size:24px;margin-bottom:12px;display:flex;gap:10px;align-items:center"><?= rrp_ui_icon('pin', 'ink', 28) ?>Location</h2>
+  <div class="mapbox ui-map" aria-hidden="true">
     <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice"><use href="#map"/></svg>
     <div class="pulse"></div><div class="pulse d2"></div>
     <div class="maplabel data">Your home area</div>
   </div>
+
+  </section></div>
 
   <div class="pad stack" style="margin-top:16px;gap:16px">
     <?php if ($open): ?>
@@ -156,6 +153,10 @@ rrp_app_start(['nav' => 'lost']);
           : 'All 3 alerts sent. SIPO will check in with you daily until ' . rrp_h($pet['name']) . ' is home.' ?></p>
       <?php rrp_view_lost_playbook(rrp_lost_playbook($owner, $pet, $open), false); ?>
     <?php else: ?>
+      <section class="ui-card">
+        <div class="ui-safe"><span class="ui-dot"><?= rrp_ui_icon('check', 'green', 30) ?></span><b><?= rrp_h($pet['name'] ?? 'Your pet') ?> is safe at home</b></div>
+        <a class="ui-btn red block" href="#lostTrigger">Mark <?= rrp_h($pet['name'] ?? 'pet') ?> as lost</a>
+      </section>
       <section class="box lost-intro">
         <p style="margin:0 0 8px;font-weight:600">If <?= rrp_h($pet['name'] ?? 'your pet') ?> goes missing, stay calm. Here is what Lost mode does 🧭</p>
         <ol class="lost-steps">

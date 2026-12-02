@@ -68,17 +68,28 @@ $csrf = rrp_csrf_token();
 
 rrp_layout_head('Health — SIPAW', [
     'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" />',
-    'body_class' => 'page-care',
+    'body_class' => 'page-care has-pg-head',
 ]);
 rrp_app_start(['nav' => 'health']);
 ?>
-<div class="topbar care-top">
-  <div class="center" style="text-align:left"><h2>Health · <?= rrp_h($pet['name']) ?></h2></div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
-
+<div class="topbar care-top"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 <div class="pad stack care-page">
   <?php rrp_render_flash(); ?>
+  <?php rrp_ui_head('Health', $pet); ?>
+  <?php
+    $uiAge = rrp_vm_age_label($pet);
+    $uiVacc = trim((string) ($pet['medical_vaccines'] ?? ''));
+    $uiSpend = null;
+    try { require_once __DIR__ . '/lib/finance.php'; $uiSpend = rrp_expense_summary($owner, $pet, 2); } catch (Throwable $e) {}
+    $uiMoney = $uiSpend ? ($uiSpend['currency'] ?? 'USD') . ' ' . number_format((float) $uiSpend['this_month'], (float) $uiSpend['this_month'] >= 100 ? 0 : 2) : null;
+  ?>
+  <div class="ui-stack">
+    <div class="ui-stat"><?= rrp_ui_icon('scale', 'blue', 36) ?><span class="ui-stat-txt"><b>Weight <?= !empty($pet['weight_kg']) ? '· ' . rrp_h(rrp_fmt_weight((float) $pet['weight_kg'])) : '—' ?></b><span><?= !empty($pet['weight_kg']) ? 'Last recorded' : 'Not recorded · needed to estimate calories' ?></span></span><a class="ui-btn sm" href="si-chat.php?ask=health">Log weight</a></div>
+    <div class="ui-stat"><?= rrp_ui_icon('calendar', 'orange', 36) ?><span class="ui-stat-txt"><b>Age · <?= $uiAge ? rrp_h($uiAge) : 'Not set' ?></b></span><?php if (!$uiAge): ?><a class="ui-add" href="pet-profile.php?id=<?= (int) $pet['id'] ?>"><?= rrp_ui_icon('plus', 'blue', 24) ?>Add</a><?php endif; ?></div>
+    <div class="ui-stat"><?= rrp_ui_icon('syringe', 'orange', 36) ?><span class="ui-stat-txt"><b>Vaccines</b><span><?= $uiVacc !== '' ? rrp_h(mb_strimwidth($uiVacc, 0, 90, '…')) : 'No vaccines recorded yet. Add ' . rrp_h($pet['name']) . '’s first vaccines' ?></span></span><a class="ui-add" href="health-care.php"><?= rrp_ui_icon('plus', 'blue', 24) ?>Add</a></div>
+    <div class="ui-stat"><?= rrp_ui_icon('stethoscope', 'orange', 36) ?><span class="ui-stat-txt"><b>Vet visits</b><span>No vet visits recorded</span></span><a class="ui-add" href="health-care.php"><?= rrp_ui_icon('plus', 'blue', 24) ?>Add</a></div>
+    <a class="ui-stat" href="finance.php?pet=<?= (int) $pet['id'] ?>"><?= rrp_ui_icon('receipt', 'orange', 36) ?><span class="ui-stat-txt"><b>Spending</b><span><?= $uiMoney ? rrp_h($uiMoney) . ' this month' : 'Nothing spent yet' ?></span></span></a>
+  </div>
   <nav class="daily-tabs" aria-label="Health sections">
     <a href="care.php" aria-current="page">Health</a><?php if (!$locked): ?><a href="daily.php">Daily</a><?php endif; ?>
   </nav>

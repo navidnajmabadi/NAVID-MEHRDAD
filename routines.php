@@ -31,7 +31,7 @@ if ($pet && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csr
     $kind = (string) ($_POST['kind'] ?? '');
     $r = rrp_daily_check_log($owner, $pet, $kind, null, 'button');
     rrp_flash_set(!empty($r['ok']) ? 'ok' : 'error', !empty($r['ok']) ? (RRP_DAILY_ITEMS[$kind][0] ?? '✓') . ' ' . (RRP_DAILY_ITEMS[$kind][1] ?? 'Done') . ' logged for ' . $pet['name'] : ($r['error'] ?? 'Could not save that.'));
-    rrp_redirect('routines.php?pet=' . $petId);
+    rrp_redirect(($_POST['back'] ?? '') === 'dashboard.php' ? 'dashboard.php?pet=' . $petId : 'routines.php?pet=' . $petId);
 }
 
 if ($pet && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null)) {
@@ -151,23 +151,19 @@ $csrf = rrp_csrf_token();
 
 rrp_layout_head('Routines — SIPAW', [
     'extra_head' => '<link rel="stylesheet" href="' . rrp_h(rrp_asset('assets/css/care.css', true)) . '" />',
-    'body_class' => 'page-care',
+    'body_class' => 'page-care has-pg-head',
 ]);
 rrp_app_start(['nav' => 'routines']);
 ?>
-<div class="topbar">
-  <span></span>
-  <div class="center"><h2>Routines</h2></div>
-  <?php rrp_coin_badge($owner); ?>
-</div>
+<div class="topbar"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
 <div class="pad stack care-page">
   <?php rrp_render_flash(); ?>
   <?php if (!$pet): ?>
     <section class="care-card"><p class="sub">Add a pet and SIPO will plan the routines 🐾</p><a class="btn primary" href="si-chat.php?new=1" style="margin-top:10px">Add a pet</a></section>
   <?php else: ?>
-    <?php rrp_pet_switcher(rrp_vm_pet_switcher($owner)); ?>
+    <?php rrp_ui_head('Routines', $pet); ?>
 
-    <section class="care-status <?= $groups['overdue'] ? '' : 'is-good' ?>">
+    <section class="care-status <?= $groups['overdue'] ? '' : 'is-good' ?>"<?= $groups['overdue'] || $groups['today'] ? '' : ' hidden' ?>>
       <?php rrp_pet_avatar(rrp_sipo_pet_brief($pet)); ?>
       <div>
         <?php $all = $total + count($daily); // QA B38: the count includes the every-day items listed below ?>
@@ -183,7 +179,7 @@ rrp_app_start(['nav' => 'routines']);
         <?php foreach ($dt as $kind => $d): ?>
           <form method="post" class="rt-tile<?= $d['count'] ? ' is-done' : '' ?>">
             <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" />
-            <span class="rt-ico" aria-hidden="true"><?= $d['icon'] ?></span>
+            <span class="rt-ico" aria-hidden="true"><?= rrp_ui_icon(['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush'][$kind] ?? 'paw', 'orange', 30) ?></span>
             <b><?= rrp_h($d['label']) ?></b>
             <small><?= $d['count'] ? (int) $d['count'] . '× today · ' . rrp_h((string) $d['last']) : ($d['usual'] ? 'usually ~' . rrp_h($d['usual']) : 'not yet today') ?></small>
             <button type="submit" class="btn <?= $d['count'] ? 'outline' : 'primary' ?>" aria-label="Log <?= rrp_h($d['label']) ?>"><?= $d['count'] ? '+1' : 'Log' ?></button>
@@ -192,7 +188,7 @@ rrp_app_start(['nav' => 'routines']);
       </div>
       <?php if ($daily || ($walk && $walk['goal'])): ?>
         <ul class="rt-list">
-          <?php if ($walk && $walk['goal']): ?><li><span class="rt-when data"><?= (int) $walk['today_minutes'] ?>/<?= (int) $walk['goal'] ?>m</span><b class="rt-title">🦮 Walk goal</b><a class="link" href="walk.php">Start a walk</a></li><?php endif; ?>
+          <?php if ($walk && $walk['goal']): ?><li><span class="rt-when data"><?= (int) $walk['today_minutes'] ?>/<?= (int) $walk['goal'] ?>m</span><b class="rt-title"><?= rrp_ui_icon('walk', 'blue', 22) ?> Walk goal</b><a class="link" href="walk.php">Start a walk</a></li><?php endif; ?>
           <?php foreach ($daily as $d): ?><li><span class="rt-when data"><?= rrp_h($d['time']) ?></span><b class="rt-title"><?= rrp_h($d['title']) ?></b><small class="meta"><?= rrp_h($d['note']) ?></small>
             <?php if (!empty($d['rid'])): ?>
               <?php if ($d['due_today']): ?>
@@ -236,6 +232,8 @@ rrp_app_start(['nav' => 'routines']);
         <a class="btn outline" href="si-chat.php" style="margin-top:10px">Tell SIPO when they were last done</a>
       </section>
     <?php endif; ?>
+
+    <p class="ui-banner"><?= rrp_ui_icon('bulb', 'orange', 26) ?><span>Try: “remind me to brush <?= rrp_h($pet['name']) ?>’s teeth every day at 8 PM”</span></p>
 
     <details class="care-card rt-add" <?= ($total + count($daily)) ? '' : 'open' ?>>
       <summary class="label">➕ Add a reminder</summary>

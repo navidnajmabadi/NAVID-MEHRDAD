@@ -8,6 +8,8 @@ struct MoreView: View {
     var body: some View {
         NavigationStack {
             List {
+                Text("More").font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(Color(hex: 0xF2873A))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 Section {
                     HStack(spacing: 14) {
                         Image("SipoWave").resizable().scaledToFit().frame(width: 64, height: 80)
@@ -45,7 +47,7 @@ struct MoreView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("More")
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $askLogout) { LogoutSheet().presentationDetents([.medium]) }
         }
     }

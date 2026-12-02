@@ -36,6 +36,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.bg.ignoresSafeArea())
+        } else if api.loggedIn && !api.onboarded {
+            OnboardingView()
         } else if api.loggedIn {
             MainTabs()
         } else {

@@ -186,6 +186,7 @@ function rrp_access_script_allowed(string $script): bool
         'settings.php', 'account.php', 'account-delete.php', 'logout.php', 'legal.php',  // account basics
         'me.php', 'client-error.php', 'notifications.php', 'lost.php',
         'tour.php',                                     // the tour only shows sample data and changes nothing
+        'welcome.php',                                  // first sign-in: a new account must always reach onboarding, never Billing
     ], true);
 }
 

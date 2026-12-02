@@ -1,0 +1,126 @@
+/* One look for the whole app (approved reference screens): cream paper, big orange titles, the pet's name and photo,
+   white soft cards, line icons, solid Si Blue buttons. Loaded last, after pet-theme.css. */
+
+:root{--ui-orange:#F2873A;--ui-orange-soft:#FFE9D3;--ui-blue-soft:#E4ECFF;--ui-green-soft:#DDF5EA;--ui-red-soft:#FFE2DC;--ui-red:#EF3B3B;
+  --ui-card-shadow:0 1px 2px rgba(120,70,20,.05),0 8px 26px rgba(150,90,30,.09)}
+
+/* Cards: white, very round, soft shadow, no border */
+[data-skin="friendly"] :is(.care-card,.care-status,.box,.hd-kpi,.ui-card,.set-sec,.lost-intro){border:0;border-radius:26px;box-shadow:var(--ui-card-shadow);background:#fff}
+[data-skin="friendly"] .care-card{padding:18px 20px}
+[data-skin="friendly"] .label{color:var(--ui-orange);font-size:15px;font-weight:800}
+[data-skin="friendly"] :is(h1,h2,h3){color:var(--text)}
+
+/* Title block */
+.pg-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 2px}
+.pg-head-txt{min-width:0}
+.pg-title{margin:0;color:var(--ui-orange)!important;font-size:40px;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.pg-date{margin:8px 0 0;font-size:21px;font-weight:800;color:var(--text)}
+.pg-pet{margin:2px 0 0;font-size:30px;font-weight:800;line-height:1.1;color:var(--text);overflow-wrap:anywhere}
+.pg-head.is-today .pg-pet{font-size:34px}
+.has-pg-head .topbar .center{visibility:hidden}
+.has-pg-head .topbar{background:transparent;border:0;box-shadow:none}
+
+/* The pet's photo: round with a soft ring; empty = dashed circle with a + */
+.ui-avatar{position:relative;flex:none;width:104px;height:104px;border-radius:50%;border:4px solid #FFE3C6;background:#fff;box-shadow:var(--ui-card-shadow);overflow:hidden;display:grid;place-items:center;padding:0;cursor:pointer;color:inherit;text-decoration:none;font:inherit}
+.ui-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ui-avatar.is-sm{width:64px;height:64px;border-width:3px}
+.ui-avatar.is-empty{border:2.5px dashed var(--ui-orange);background:#FFF3E4;box-shadow:none;align-content:center;gap:0}
+.ui-avatar-plus{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ui-orange);color:#fff;margin:0 auto}
+.ui-avatar-plus .ui-ic{color:#fff;width:24px;height:24px}
+.ui-avatar-add{display:block;font-size:12px;font-weight:800;color:var(--ui-orange);margin-top:4px}
+.ui-avatar:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Icons */
+.ui-ic{flex:none;display:inline-block;vertical-align:middle}
+.ic-orange{color:var(--ui-orange)}.ic-blue{color:var(--blue)}.ic-green{color:#1F9D6B}.ic-red{color:var(--ui-red)}.ic-ink{color:var(--text)}
+
+/* Rows inside a card: icon tile, bold title, grey detail */
+.ui-card{padding:18px 20px}
+.ui-card>h2{margin:2px 0 6px;font-size:30px;font-weight:800;letter-spacing:-.01em}
+.ui-row{display:flex;align-items:center;gap:14px;padding:13px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.ui-card>.ui-row:first-of-type,.ui-card>h2+.ui-row{border-top:0}
+.ui-tile{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px}
+.ui-tile.t-orange{background:var(--ui-orange-soft)}.ui-tile.t-blue{background:var(--ui-blue-soft)}.ui-tile.t-green{background:var(--ui-green-soft)}.ui-tile.t-red{background:var(--ui-red-soft)}
+.ui-row-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.ui-row-txt b{font-size:19px;font-weight:800;line-height:1.2}
+.ui-row-txt small{font-size:15px;color:var(--sub);line-height:1.35}
+.ui-row-end{flex:none;display:flex;align-items:center;gap:8px}
+.ui-note{margin:10px 0 0;font-size:14px;color:var(--sub);display:flex;gap:8px;align-items:flex-start}
+.ui-note .ui-ic{margin-top:1px;color:var(--ui-orange)}
+
+/* Buttons: solid Si Blue pill, big and clear */
+.ui-btn,body:not(.page-auth):not(.page-welcome) :is(.btn.primary,.btn-primary,.btn-call){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:800 17px/1 var(--f-body,inherit);text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
+.ui-btn:is(:hover,:focus-visible),body:not(.page-auth):not(.page-welcome) :is(.btn.primary,.btn-primary,.btn-call):is(:hover,:focus-visible){background:#1F57E6}
+.ui-btn.block{display:flex;width:100%;min-height:54px;font-size:19px}
+.ui-btn.red{background:var(--ui-red)}
+.ui-btn.red:hover{background:#D82E2E}
+.ui-btn.sm{min-height:40px;padding:0 18px;font-size:16px}
+.ui-link{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.ui-add{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-weight:800;font-size:17px;text-decoration:none}
+.ui-add .ui-ic{width:24px;height:24px;color:var(--blue)}
+
+/* Today: quick-log chips, banner */
+.ui-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.ui-chips::-webkit-scrollbar{display:none}
+.ui-chips form{margin:0;flex:none}
+.ui-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:999px;background:#F6EFE6;color:var(--text);font:800 15px/1 var(--f-body,inherit);cursor:pointer;text-decoration:none;white-space:nowrap}
+.ui-chip .ui-ic{width:22px;height:22px}
+.ui-chip.is-done{background:var(--ui-blue-soft);color:var(--blue)}
+.ui-banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FFF3E0;border:2px solid #F4C78F;font-size:17px;font-weight:600;line-height:1.35}
+.ui-banner .ui-ic{margin-top:2px;color:var(--ui-orange)}
+.ui-banner.is-blue{background:#EEF3FF;border-color:#C9D9FF}
+.ui-banner.is-blue .ui-ic{color:var(--blue)}
+.ui-split{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ui-big{font-size:22px;font-weight:800}
+
+/* Health summary cards: icon, label+value, action on the right */
+.ui-stat{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:26px;background:#fff;box-shadow:var(--ui-card-shadow);color:inherit;text-decoration:none}
+.ui-stat .ui-ic{width:34px;height:34px}
+.ui-stat-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.ui-stat-txt b{font-size:24px;font-weight:800;line-height:1.15}
+.ui-stat-txt b small{font-size:inherit}
+.ui-stat-txt span{font-size:16px;color:var(--sub);line-height:1.35}
+
+/* Expenses: bars */
+.ui-bars{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:6px;height:150px;padding-top:22px;position:relative;margin-top:4px}
+.ui-bars i{display:block;border-radius:6px 6px 3px 3px;background:#F3E3D3;min-height:5px;position:relative}
+.ui-bars i.is-top{background:var(--ui-orange)}
+.ui-bars i b{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:15px;font-weight:800;color:var(--ui-orange)}
+.ui-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--sub);text-align:center}
+
+/* Lost pet */
+.ui-safe{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.ui-safe .ui-dot{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#CDEFD9;color:#1F9D6B}
+.ui-safe b{font-size:25px;font-weight:800;line-height:1.15}
+.ui-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+.ui-toggle b{font-size:17px;font-weight:800;display:block}
+.ui-toggle small{font-size:14px;color:var(--sub)}
+.ui-switch{position:relative;flex:none;width:58px;height:34px;border-radius:999px;background:#9AA7A4;border:0;cursor:pointer;transition:background .15s}
+.ui-switch::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.ui-switch[aria-checked="true"]{background:var(--blue)}
+.ui-switch[aria-checked="true"]::after{transform:translateX(24px)}
+.ui-field-dash{display:block;padding:12px 14px;margin-top:8px;border:2px dashed #CBBFB0;border-radius:14px;font-size:15px;color:var(--sub)}
+.ui-field-dash b{color:var(--text);font-weight:800}
+
+/* Routines: coloured tiles with a Log button */
+.ui-rt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0;background:#fff;border-radius:26px;box-shadow:var(--ui-card-shadow)}
+.ui-rt-txt{flex:1;min-width:0}
+.ui-rt-txt b{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.ui-rt-txt small{display:block;margin-top:3px;font-size:15px;color:var(--sub)}
+.ui-pill{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;background:var(--ui-orange-soft);color:#B55A12;font-size:13px;font-weight:800;vertical-align:middle}
+.ui-stack{display:flex;flex-direction:column;gap:14px}
+
+/* Page rhythm */
+.pad.stack{gap:14px}
+.page-has-fab{padding-bottom:96px}
+
+/* The floating SIPO: round face + blue pill */
+.sipo-fab{box-shadow:0 8px 22px rgba(46,106,255,.35)!important;font-weight:800}
+
+@media (max-width:360px){.pg-title{font-size:34px}.pg-pet{font-size:26px}.ui-avatar{width:88px;height:88px}}
+
+.ui-map{border-radius:20px;overflow:hidden;margin:0!important;height:190px}
+.rt-tile{border:0!important;border-radius:20px!important;background:#FFF6EA!important}
+.ui-avatar img{background:#FFF3E4}
+.ui-btn,.ui-chip{white-space:nowrap}
+.page-welcome .btn.primary{font-weight:800}
