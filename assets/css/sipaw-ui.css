@@ -309,3 +309,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .profile-hero .back,.profile-hero .edit{z-index:3;width:44px;height:44px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .profile-hero .back{left:68px}
 .is-embed .profile-hero .back{left:16px}
+
+/* Side menu: free trial days left (or ended) */
+.side-trial{display:block;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#FFF3E6;border:1.5px solid #F7C99A;color:var(--text);text-decoration:none}
+.side-trial b{display:block;font-size:15px}
+.side-trial small{display:block;margin-top:2px;font-size:12.5px;color:var(--sub,#7A5B43);font-weight:500}
+.side-trial i{display:block;height:7px;margin-top:9px;border-radius:99px;background:#FFE3C6;overflow:hidden}
+.side-trial i span{display:block;height:100%;background:var(--ui-orange,#F2873A);border-radius:inherit}
+.side-trial.is-ended{background:#FDECEC;border-color:#F3B7B7}

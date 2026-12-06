@@ -325,6 +325,11 @@ function rrp_side_menu(string $active, int $unread, bool $lostActive): void
 <div class="side-backdrop" id="sideBackdrop" hidden></div>
 <nav class="side-menu" id="sideMenu" aria-label="Menu" data-csrf="<?= rrp_h(rrp_csrf_token()) ?>" hidden>
   <div class="side-head"><?php rrp_logo_endorsed(); ?><button type="button" class="iconbtn" data-menu-close aria-label="Close menu">×</button></div>
+  <?php if ($acc && $acc['state'] === 'trial' && $acc['days_left'] !== null): $tl = max(0, (int) $acc['days_left']); $tt = max(1, rrp_trial_days_default()); ?>
+    <a class="side-trial" href="billing.php"><b>🎁 Free trial: <?= $tl ?> <?= $tl === 1 ? 'day' : 'days' ?> left</b><small>Everything is on. Plus keeps it going after.</small><i aria-hidden="true"><span style="width:<?= (int) round(100 * min($tt, max(0, $tt - $tl)) / $tt) ?>%"></span></i></a>
+  <?php elseif ($acc && $acc['state'] === 'expired'): ?>
+    <a class="side-trial is-ended" href="billing.php?trial=ended"><b>Your free trial has ended</b><small>Subscribe to keep SIPO and your pet’s care going</small></a>
+  <?php endif; ?>
   <?php if ($owner): $sw = rrp_vm_pet_switcher($owner); ?>
     <div class="side-pets" id="sidePets">
       <p class="label">My pet</p>

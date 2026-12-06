@@ -28,6 +28,10 @@ struct MoreView: View {
                     }
                     .padding(.vertical, 4)
 
+                    if api.accessState == "trial" || (api.accessState == "expired" && !api.paidPlus) {
+                        trialBanner
+                    }
+
                     card("Your plan") {
                         NavigationLink { PlusView() } label: {
                             row("star.fill", .blue, "SIPAW Plus", api.planLabel)
@@ -117,6 +121,46 @@ struct MoreView: View {
 }
 
 /// Plus, bought with Apple In-App Purchase.
+extension MoreView {
+    /// Free trial at a glance: days left with a small bar, or "trial ended" with the way to Plus.
+    var trialBanner: some View {
+        let ended = api.accessState == "expired"
+        let left = max(0, api.trialDaysLeft ?? 0)
+        let total = max(1, api.trialDays)
+        return Button { showPlus = true } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    Image(systemName: ended ? "exclamationmark.circle.fill" : "gift.fill").font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(ended ? Color(hex: 0xB4232A) : orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ended ? "Your free trial has ended" : "Free trial: \(left) \(left == 1 ? "day" : "days") left")
+                            .font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundStyle(Theme.text)
+                        Text(ended ? "Subscribe to keep SIPO and your pet's care going" : "Everything is on. Plus keeps it going after.")
+                            .font(.system(size: 13, weight: .medium, design: .rounded)).foregroundStyle(Theme.sub)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.sub)
+                }
+                if !ended {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color(hex: 0xFFE3C6))
+                            Capsule().fill(orange).frame(width: g.size.width * CGFloat(min(total, max(0, total - left))) / CGFloat(total))
+                        }
+                    }
+                    .frame(height: 8)
+                    .accessibilityHidden(true)
+                }
+            }
+            .padding(16)
+            .background(ended ? Color(hex: 0xFDECEC) : Color(hex: 0xFFF3E6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(ended ? Color(hex: 0xF3B7B7) : Color(hex: 0xF7C99A), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens SIPAW Plus")
+    }
+}
+
 struct PlusView: View {
     @EnvironmentObject var api: API
     @EnvironmentObject var store: StoreManager
