@@ -13,8 +13,8 @@ declare(strict_types=1);
  */
 
 /**
- * True inside the SIPAW iPhone app (its web screens send a "SIPAWApp" user agent). Apple requires Plus to be bought there
- * with In-App Purchase, so the website's card and Apple Pay payment must not be offered or accepted in the app.
+ * True inside the SIPAW iPhone app (its web screens send a "SIPAWApp" user agent). Plus is paid on the website's
+ * Billing page there too (Square); Apple In-App Purchase is no longer offered, but earlier Apple purchases still count.
  */
 function rrp_is_ios_app(): bool
 {

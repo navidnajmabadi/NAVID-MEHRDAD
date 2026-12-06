@@ -12,7 +12,19 @@ $exam = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null)) {
     @set_time_limit(180);
     $act = (string) ($_POST['act'] ?? '');
-    if ($act === 'score') {
+    if ($act === 'run') {
+        $sc = rrp_naki_score_recent(30);
+        $r = rrp_naki_run_cycle('admin', true);
+        rrp_admin_log((int) $admin['id'], 'naki_run', 'si_brain_runs', 0, null);
+        $p = $r['propose'] ?? [];
+        $flash = "NAKI ran. Scored {$sc['scored']} replies" . ($sc['avg'] !== null ? " (average {$sc['avg']}/5)" : '')
+            . ', removed ' . (int) ($r['pruned'] ?? 0) . ' duplicate facts. '
+            . (!empty($p['ok']) ? 'New fix: ' . $p['status'] . ($p['notes'] ? ': ' . mb_substr((string) $p['notes'], 0, 200) : '') : 'No new fix' . (!empty($p['error']) ? ': ' . $p['error'] : '') . '.');
+    } elseif ($act === 'auto') {
+        rrp_setting_set('naki_auto', !empty($_POST['on']) ? '1' : '0');
+        rrp_admin_log((int) $admin['id'], 'naki_auto', 'app_settings', 0, null);
+        $flash = !empty($_POST['on']) ? 'NAKI now runs on its own every day.' : 'NAKI is manual now. It only runs when you press Run NAKI now.';
+    } elseif ($act === 'score') {
         $r = rrp_naki_score_recent(30);
         $flash = "Scored {$r['scored']} replies" . ($r['avg'] !== null ? ", average {$r['avg']}/5" : '') . '.';
     } elseif ($act === 'propose') {
@@ -37,13 +49,15 @@ $versions = rrp_ins_q("SELECT id, version_label, is_live, created_by, notes, cre
 $proposals = rrp_ins_q('SELECT * FROM naki_proposals ORDER BY id DESC LIMIT 10');
 $worst = rrp_ins_q("SELECT s.quality_score, s.issues_json, s.notes, s.created_at, m.body FROM si_brain_scores s JOIN chat_messages m ON m.id = s.message_id WHERE s.source = 'live' ORDER BY s.created_at DESC, s.quality_score ASC LIMIT 12");
 $brainReady = RrpOpenAiClient::brain()->configured();
+$auto = rrp_naki_auto_enabled();
+$lastRun = rrp_db()->query("SELECT finished_at FROM si_brain_runs WHERE model = 'naki-daily' AND status = 'done' ORDER BY id DESC LIMIT 1")->fetchColumn();
 $csrf = rrp_csrf_token();
 $repeat = $live30['n'] ? round(100 * (($live30['issues']['repeat_question'] ?? 0)) / $live30['n'], 1) : null;
 
 rrp_admin_shell_start('NAKI brain', 'brain');
 ?>
   <h1>NAKI · SI Brain</h1>
-  <p class="lede">NAKI reads SIPO's real replies (personal details removed), scores them, and every <?= RRP_NAKI_EVOLVE_DAYS ?> days proposes a small prompt fix. A fix goes live only if it passes the exam; after <?= RRP_NAKI_EVOLVE_DAYS ?> days it is kept, or rolled back automatically if quality fell.</p>
+  <p class="lede">NAKI reads SIPO's real replies (personal details removed), scores them and proposes a small prompt fix. A fix goes live only if it passes the exam; the next run keeps it, or rolls it back if quality fell.</p>
   <?php if ($flash): ?><div class="flash flash-ok"><?= rrp_h($flash) ?></div><?php endif; ?>
   <?php if (!$brainReady): ?><div class="flash flash-error">Add <code>openai.brain_api_key</code> for NAKI's judgements. Signals-only scoring still works.</div><?php endif; ?>
 
@@ -56,11 +70,23 @@ rrp_admin_shell_start('NAKI brain', 'brain');
     <div class="kpi"><b><?= $repeat !== null ? $repeat . '%' : '–' ?></b><span>Owner had to repeat</span></div>
   </div>
 
+  <section class="dash-card" style="margin-bottom:16px">
+    <h2>Run NAKI</h2>
+    <p class="meta">Mode: <b><?= $auto ? 'Automatic (every day)' : 'Manual' ?></b> · Last run: <?= $lastRun ? rrp_h(substr((string) $lastRun, 0, 16)) . ' UTC' : 'never' ?></p>
+    <p class="meta">Run NAKI now scores recent replies, keeps or rolls back the last fix, cleans memory, rebuilds the brain graph and proposes a new fix. It calls the model and can take a minute or two.</p>
+    <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" />
+      <button class="btn primary" name="act" value="run" style="width:auto" onclick="this.textContent='Running… please wait'">Run NAKI now</button>
+      <input type="hidden" name="on" value="<?= $auto ? '' : '1' ?>" />
+      <button class="btn outline" name="act" value="auto" style="width:auto"><?= $auto ? 'Switch to manual' : 'Switch to automatic' ?></button>
+    </form>
+  </section>
+
   <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
     <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" />
     <button class="btn outline" name="act" value="score" style="width:auto">Score recent replies</button>
     <button class="btn outline" name="act" value="exam" style="width:auto">Run exam</button>
-    <button class="btn primary" name="act" value="propose" style="width:auto">Propose + test a fix now</button>
+    <button class="btn outline" name="act" value="propose" style="width:auto">Propose + test a fix now</button>
     <button class="btn outline" name="act" value="prune" style="width:auto">Clean memory</button>
   </form>
 
@@ -115,7 +141,7 @@ rrp_admin_shell_start('NAKI brain', 'brain');
         <td><?= rrp_h((string) ($p['exam_before'] ?? '–')) ?> → <?= rrp_h((string) ($p['exam_after'] ?? '–')) ?></td>
         <td><?= rrp_h((string) ($p['live_before'] ?? '–')) ?> → <?= rrp_h((string) ($p['live_after'] ?? '–')) ?></td>
         <td class="mono"><?= rrp_h(mb_substr((string) $p['change_notes'], 0, 400)) ?></td></tr><?php endforeach; ?>
-      <?php if (!$proposals): ?><tr><td colspan="5" class="meta">No proposals yet. NAKI proposes every <?= RRP_NAKI_EVOLVE_DAYS ?> days, or press the button above.</td></tr><?php endif; ?>
+      <?php if (!$proposals): ?><tr><td colspan="5" class="meta">No proposals yet. Press Run NAKI now above.</td></tr><?php endif; ?>
     </table>
   </section>
 
