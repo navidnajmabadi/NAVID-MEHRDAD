@@ -85,6 +85,7 @@ rrp_app_start(['nav' => 'chat', 'class' => 'chat-active app-wide']);
         placeholder="<?= $petName ? 'Tell SIPO about ' . rrp_h($petName) . '…' : 'Say hi to SIPO…' ?>"></textarea>
       <button class="sipo-send" type="submit" aria-label="Send"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
     </form>
+    <p class="sipo-ai-note">SIPO is AI and can make mistakes. Check with your vet.</p>
   </section>
 
   <?php if ($vm['panel']): ?>

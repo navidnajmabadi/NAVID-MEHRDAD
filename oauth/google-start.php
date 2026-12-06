@@ -11,5 +11,6 @@ if (!rrp_google_configured()) {
 $url = rrp_google_start_url((string) ($_GET['next'] ?? ''));
 // From the iPhone app: when Google is done, hand the app a one-time code instead (lib/app_auth.php).
 $_SESSION['google_sso_app'] = !empty($_GET['app']);
+$_SESSION['google_terms'] = !empty($_GET['terms']); // ticked "I accept the Terms and Privacy Policy" before Google
 header('Location: ' . $url, true, 302);
 exit;

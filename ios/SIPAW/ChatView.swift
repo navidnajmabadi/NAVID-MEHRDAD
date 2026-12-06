@@ -141,6 +141,7 @@ struct ChatView: View {
     }
 
     private var composer: some View {
+        VStack(spacing: 4) {
         HStack(spacing: 8) {
             PhotosPicker(selection: $picked, matching: .images) {
                 Image(systemName: "photo.badge.plus").font(.title3).frame(width: 40, height: 40)
@@ -155,7 +156,12 @@ struct ChatView: View {
             .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityLabel("Send")
         }
-        .padding(10)
+        .padding(.horizontal, 10).padding(.top, 10)
+            Text("SIPO is AI and can make mistakes. Check with your vet.")
+                .font(.system(size: 11.5, weight: .medium, design: .rounded)).foregroundStyle(Theme.sub)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.bottom, 16)
+        }
         .background(Theme.bg)
     }
 

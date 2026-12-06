@@ -15,4 +15,7 @@ $r = rrp_apple_login_or_create($claims, (string) ($d['name'] ?? ''));
 if (empty($r['ok'])) {
     rrp_json(['ok' => false, 'error' => $r['error'] ?? 'Apple sign-in failed.'], 400);
 }
+if (!empty($d['accept_terms'])) {
+    rrp_auth_record_terms((int) ($_SESSION['owner_id'] ?? 0));
+}
 rrp_json(['ok' => true, 'new' => !empty($r['new']), 'csrf' => rrp_csrf_token()]);

@@ -23,6 +23,10 @@ if (!empty($_GET['error'])) {
 $forApp = !empty($_SESSION['google_sso_app']);
 unset($_SESSION['google_sso_app']);
 $res = rrp_google_finish((string) ($_GET['code'] ?? ''), (string) ($_GET['state'] ?? ''));
+if (!empty($res['ok']) && !empty($_SESSION['google_terms'])) {
+    rrp_auth_record_terms((int) ($_SESSION['owner_id'] ?? 0));
+}
+unset($_SESSION['google_terms']);
 if ($forApp) {
     // Back to the iPhone app with a one-time code; this browser sheet does not stay signed in.
     $me = !empty($res['ok']) ? rrp_current_owner() : null;
