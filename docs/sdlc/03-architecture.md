@@ -81,6 +81,8 @@ Key ideas:
 - **Tools** are real PHP functions; SIPO may only claim an action if the tool ran (a guard rewrites false "Done").
 - **Router** (`lib/sipo/router.php`) offers only the tools and prompt sections a message needs; this cut the per-call prompt from about 11,200 to 6,400 to 8,200 tokens (estimated).
 - **Proactive messages** (`lib/sipo/nudges.php`): cron picks owners at their usual hours (quiet 21:00 to 09:00), takes a **database lock per owner** so overlapping cron runs cannot double-send.
+- **Today block**: `rrp_sipo_today_block` puts the live Today page (plan and what was logged) into every prompt, with the rule to answer from it.
+- **Nudge back-off**: `rrp_sipo_unanswered_nudges` counts SIPO's nudges since the owner last wrote; 2+ means one a day, 6+ means one every 3 days.
 - **Limits** (cool-down, daily caps) exist but are off during the test period (`sipo.limits_enabled`). The **trial rules** are separate (`lib/access.php`, switch in Admin → Pricing): owners past the trial without Plus cannot chat, and SIPO sends them no messages.
 
 ## NAKI, the red team
@@ -94,7 +96,7 @@ Uses a separate key (`openai.brain_api_key`).
 Every 15 minutes: pattern watch, learning, SIPO nudges, rewards, renewal reminders, **auto-renew charges**, weekly report (Sundays), NAKI.
 Older per-job URLs still work but should be removed from the hosting cron list.
 
-## Data (about 80 tables, `sql/001` to `028`)
+## Data (about 80 tables, `sql/001` to `034`)
 | Area | Tables (main) |
 |------|---------------|
 | Accounts | `owners`, `auth_remember_tokens`, `auth_login_attempts`, `password_reset_tokens`, `admin_users`, `owner_blocks` |
@@ -111,6 +113,11 @@ Older per-job URLs still work but should be removed from the hosting cron list.
 | Ops | `app_errors`, `site_heartbeats`, `admin_action_logs`, `support_tickets` |
 | Social (off) | `forum_*`, `xp_events`, `leaderboard_weekly_snapshots`, `moderation_log` |
 Stored units are always kg and km. Times are stored in UTC; each owner has a time zone.
+
+## Small rules added Dec 2026
+- Quick logs: water amount in `pet_daily_checks.amount_ml` (migration 034); "meds given" is a `pet_daily_checks` row of kind `meds` and closes a medicine reminder due today; a bathroom log of the same kind within 60 s is treated as the same event.
+- Maps: `assets/js/map-tiles.js` (load after Leaflet) uses OSM's current tile address and shows a note and reports to Admin → Errors when tiles fail.
+- `404.php` is the site's own not-found page (`ErrorDocument` in `.htaccess`); `/spending` goes to `finance.php`.
 
 ## Integrations
 | Service | Used for | Config key |

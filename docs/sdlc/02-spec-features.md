@@ -6,7 +6,7 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 ## A. Accounts and onboarding
 | Feature | How it works | Main files |
 |---------|--------------|------------|
-| Sign up, log in, log out | Email + password; asks only what SIPO should call you, email, password, terms. Google sign-in when keys are set | `signup.php`, `login.php`, `lib/auth.php`, `lib/google_sso.php`, `oauth/` |
+| Sign up, log in, log out | Email + password; asks only what SIPO should call you, email, password, terms. Google sign-in when keys are set; in the iPhone app Google hands the app a one-time code (`sipaw://auth`) | `signup.php`, `login.php`, `lib/auth.php`, `lib/google_sso.php`, `oauth/` |
 | Stay logged in | 60-day "keep me logged in" token (hashed, rotated). Sessions live in their own folder; form token also lives in a cookie so open pages survive | `lib/auth.php`, `lib/bootstrap.php` |
 | Safer login | 5 wrong tries per email+IP in 15 minutes, open-redirect fix, password reset by email link | `lib/auth.php`, `lib/password_reset.php` |
 | Welcome flow | SIPO says hello, asks name and country, then the tour, then the chat adds the pet; photo and profile steps are plain code, not model whim | `welcome.php`, `lib/onboarding.php` |
@@ -19,8 +19,9 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 ## B. SIPO, the companion (chat)
 | Feature | How it works | Main files |
 |---------|--------------|------------|
+| Knows today | Every reply gets the live Today block (meals and medicines with times, due today, logged today); SIPO answers "what is due" from it and does not ask about what is already logged | `lib/sipo/prompt.php` (`rrp_sipo_today_block`) |
 | One chat per pet | A thread per pet, forever; onboarding thread becomes the pet's | `si-chat.php`, `lib/sipo/engine.php` |
-| Speaks first | Greeting on first open each day; up to 4 nudges a day at the hours the owner usually opens the app, never 21:00 to 09:00 local | `lib/sipo/nudges.php` |
+| Speaks first | Greeting on first open each day; up to 4 nudges a day at the hours the owner usually opens the app, never 21:00 to 09:00 local. No replies: once a day after 2 unanswered nudges, every 3 days after 6; the weight question at most twice in 14 days; SIPO sees its last messages and picks a new topic | `lib/sipo/nudges.php` |
 | Tools (it does things) | Create/update pet, save facts, set reminders, record care done, treatments, food, meals, bathroom, walks, routine plan, weather, find vets, open support ticket, flag emergency | `lib/sipo/tools.php`, `lib/sipo/app_tools.php` |
 | Guided setup | A driver asks the next missing question (pet info, routines, health, money) and shows a progress bar | `lib/sipo/driver.php`, `lib/sipo/setup.php` |
 | Quick-answer buttons | Buttons guarded so they match the question and never repeat an answered one | `lib/sipo/choices.php` |
@@ -38,7 +39,8 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 | Routines | Closed-by-default list with one line of help, due dates, done/snooze; daily routines show under "Every day" | `routines.php`, `lib/routines.php`, `lib/care/routines.php` |
 | Labs and documents | Read from photo or PDF, values saved with flags, same report counted once | `lib/care/labs.php`, `lib/care/uploads.php` |
 | Food | Calories estimate, food label reading, meal times, supply running low | `lib/care/food.php`, `lib/food_photo.php` |
-| Daily life | Walk tracker with GPS map (Leaflet), manual walks, bathroom log, wellness check-ins, patterns and warnings | `daily.php`, `walk.php`, `lib/care/daily.php`, `lib/wellness.php` |
+| Today (home) | Today's plan (meals, medicine doses, due reminders, walk goal), quick log (Fed, Water with ml, Pee, Poop, Meds given, Weighed), calorie target or a weight prompt | `dashboard.php`, `lib/care/learn.php` (`rrp_quick_log`) |
+| Daily life | Walk tracker with GPS map (Leaflet), manual walks, bathroom log, wellness check-ins, patterns and warnings | `daily.php`, `walk.php`, `lib/care/daily.php`, `lib/wellness.php` | Daily starts with "Today so far" (food, water, medicine, walk, weight).
 | Weight | Dated weights, trend in dashboard, weekly email and a "weight changed" alert | `lib/report.php`, `lib/care/watch.php` |
 | Expenses | Per pet and per month, categories, usual vs this month | `finance.php`, `lib/finance.php` |
 | Weekly health report | Sunday email per owner with walks, weight bars, due items, lab flags, spending, SIPO's note | `lib/report.php`, `lib/email.php` |
