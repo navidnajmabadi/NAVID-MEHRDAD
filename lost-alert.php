@@ -148,6 +148,7 @@ rrp_app_start(['nav' => 'lost']);
   <div class="gap"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/js/map-tiles.js"></script>
 <script>
 (function(){
   var el = document.getElementById('lostMap');

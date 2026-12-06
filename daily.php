@@ -31,6 +31,33 @@ rrp_app_start(['nav' => 'health']);
     <a href="care.php">Health</a><a href="daily.php" aria-current="page">Daily</a>
   </nav>
 
+  <?php
+  // Today so far: food, water, medicine, walk and weight next to bathroom (logged from Today's quick log or SIPO).
+  $qt = rrp_quick_today($owner, $pet);
+  $fd = rrp_food_today($owner, $pet);
+  $wk = null;
+  try { $wk = rrp_walk_summary($owner, $pet); } catch (Throwable $e) { }
+  $medsDue = [];
+  try {
+      $ms = rrp_db()->prepare('SELECT name, schedule_time FROM medication_schedules WHERE pet_id = ? AND active = 1 AND schedule_time IS NOT NULL AND (ends_on IS NULL OR ends_on >= ?) ORDER BY schedule_time');
+      $ms->execute([(int) $pet['id'], rrp_sipo_local_now($owner)->format('Y-m-d')]);
+      foreach ($ms->fetchAll() as $m) { $medsDue[] = $m['name'] . ' ' . date('g:i A', strtotime((string) $m['schedule_time'])); }
+  } catch (Throwable $e) { }
+  $foodTxt = $fd['meals'] ? $fd['meals'] . ($fd['meals'] === 1 ? ' meal' : ' meals') . (!empty($fd['target_kcal']) ? ' · ' . (int) $fd['eaten_kcal'] . ' of ' . (int) $fd['target_kcal'] . ' kcal' : '') : 'No meals logged yet';
+  $medTxt = $qt['meds'] ? 'Given ×' . $qt['meds'] : ($medsDue ? 'Due: ' . implode(', ', $medsDue) : 'None scheduled');
+  ?>
+  <section class="ui-card dl" aria-labelledby="dlToday">
+    <h2 id="dlToday">Today so far</h2>
+    <?= rrp_ui_row('plate', 'Food', $foodTxt, 'orange') ?>
+    <?= rrp_ui_row('drop', 'Water', $qt['water_ml'] ? $qt['water_ml'] . ' ml' : ($qt['water'] ? 'Given ×' . $qt['water'] : 'Not logged yet'), 'blue') ?>
+    <?= rrp_ui_row('pill', 'Medicine', $medTxt, 'green') ?>
+    <?php if (($pet['type'] ?? '') === 'dog' || !empty($wk['today_minutes'])): ?>
+      <?= rrp_ui_row('walk', 'Walk', (int) ($wk['today_minutes'] ?? 0) . ' min' . (!empty($wk['goal']) ? ' of ' . (int) $wk['goal'] : ''), 'blue') ?>
+    <?php endif; ?>
+    <?= rrp_ui_row('scale', 'Weight', !empty($pet['weight_kg']) ? rrp_fmt_weight((float) $pet['weight_kg']) . ($qt['weighed'] ? ' · today' : '') : 'Not recorded yet', 'blue') ?>
+    <p style="margin:12px 0 0"><a class="ui-link" href="dashboard.php?pet=<?= (int) $pet['id'] ?>#quickTitle">Log on Today</a></p>
+  </section>
+
   <section class="ui-card dl">
     <h2>Bathroom today</h2>
     <div class="dl-log" role="group" aria-label="Log for <?= rrp_h($name) ?>">
@@ -137,7 +164,7 @@ rrp_app_start(['nav' => 'health']);
     if (!window.L) return;
     var pts = JSON.parse(map.getAttribute('data-route') || '[]');
     var m = L.map(map, {zoomControl:false, attributionControl:true});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'&copy; OSM'}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18}).addTo(m);
     var line = L.polyline(pts, {color:'#2E6AFF', weight:4}).addTo(m);
     m.fitBounds(line.getBounds(), {padding:[16,16]});
   });
@@ -146,5 +173,5 @@ rrp_app_start(['nav' => 'health']);
 <?php
 rrp_app_end([
     'nav' => 'health', 'unread' => $nav['unread'], 'lost_active' => $nav['lost_active'],
-    'scripts' => !empty($vm['walks']['last']['route']) ? ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'] : [],
+    'scripts' => !empty($vm['walks']['last']['route']) ? ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 'assets/js/map-tiles.js'] : [],
 ]);

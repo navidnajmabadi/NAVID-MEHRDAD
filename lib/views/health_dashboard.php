@@ -18,6 +18,8 @@ function rrp_view_health_dashboard(array $vm, bool $readOnly): void
     <h2><?= rrp_h($s['headline']) ?></h2>
     <?php if ($s['alerts']): ?>
       <ul class="care-alerts" role="list"><?php foreach ($s['alerts'] as $a): ?><li><?= rrp_h($a) ?></li><?php endforeach; ?></ul>
+    <?php elseif ($s['state'] === 'empty'): ?>
+      <p class="sub">Tell SIPO <?= rrp_h($pet['name'] ?? 'your pet') ?>’s weight and when vaccines and parasite care were last done.</p>
     <?php else: ?>
       <p class="sub">Routines on track and nothing out of range.</p>
     <?php endif; ?>
@@ -282,7 +284,7 @@ $fine = array_values(array_filter($top['kpis'], static fn($k) => !in_array($k['s
   </ul>
 </section>
 <?php else: ?>
-<p class="hd-allgood">Everything looks fine today.</p>
+<p class="hd-allgood"><?= !empty($top['empty']) ? 'No records yet. Numbers appear here as you log them.' : 'Everything looks fine today.' ?></p>
 <?php endif; ?>
 <div class="hd-chips" role="list" aria-label="All numbers">
   <?php foreach ($fine as $k): $tag = !empty($k['href']) ? 'a' : 'span'; ?>

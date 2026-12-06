@@ -95,7 +95,7 @@ rrp_app_start(['nav' => 'chat', 'class' => 'chat-active app-wide']);
     </div>
     <dl class="sipo-panel-facts">
       <?php foreach ($vm['panel']['profile'] as $row): ?>
-        <div><dt><?= rrp_h($row['label']) ?></dt><dd><?= $row['value'] !== null ? rrp_h($row['value']) : '<span class="meta">Ask SIPO</span>' ?></dd></div>
+        <div><dt><?= rrp_h($row['label']) ?></dt><dd><?= $row['value'] !== null ? rrp_h($row['value']) : '<span class="meta">Not recorded yet</span>' ?></dd></div>
       <?php endforeach; ?>
     </dl>
     <p class="label" style="margin-top:20px">Coming up</p>

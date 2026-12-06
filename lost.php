@@ -160,7 +160,7 @@ rrp_app_start(['nav' => 'lost']);
       <section class="box lost-intro">
         <p style="margin:0 0 8px;font-weight:600">If <?= rrp_h($pet['name'] ?? 'your pet') ?> goes missing, stay calm. Here is what Lost mode does 🧭</p>
         <ol class="lost-steps">
-          <li><b>Alerts nearby SIPAW owners right away</b> with <?= rrp_h($pet['name'] ?? 'your pet') ?>'s photo, marks, magic word and the medical details that matter.</li>
+          <li><b>Alerts nearby SIPAW owners right away</b> with <?= rrp_h($pet['name'] ?? 'your pet') ?>'s photo and the details you have recorded (marks, magic word, medical needs).</li>
           <li><b>Reminds them twice more</b>, after 1 hour and after 5 hours, so the search keeps going.</li>
           <li><b>SIPO guides you step by step</b>: where to look first for a <?= rrp_h($pet ? strtolower(rrp_pet_type_label($pet)) : 'pet') ?>, what to put out, who to call, and a printable poster.</li>
           <li><b>Neighbours can report sightings</b> on a map, and you get each one as a notification.</li>
@@ -205,7 +205,11 @@ rrp_app_start(['nav' => 'lost']);
     <?php if ($pet): ?>
       <div class="section">
         <span class="label">Lost poster</span>
-        <p class="sub" style="margin:8px 0 12px;font-size:13px">Download a flyer with photo, marks, and magic word.</p>
+        <?php
+        $posterMissing = array_keys(array_filter(['a photo' => empty($pet['image_path']), 'marks' => empty($pet['identifying_marks']), 'a magic word' => empty($pet['magic_word'])]));
+        ?>
+        <p class="sub" style="margin:8px 0 12px;font-size:13px">A flyer with <?= rrp_h($pet['name']) ?>’s details and a code strangers can scan.
+          <?php if ($posterMissing): ?>Not on it yet: <?= rrp_h(implode(', ', $posterMissing)) ?>. <a class="link" href="pet-form.php?id=<?= (int) $pet['id'] ?>">Add them</a> or tell SIPO.<?php endif; ?></p>
       </div>
       <div class="poster" id="lostPoster">
         <div class="top">
@@ -228,7 +232,7 @@ rrp_app_start(['nav' => 'lost']);
           <p><strong>Magic word:</strong> <?= rrp_h($pet['magic_word']) ?></p>
         <?php endif; ?>
         <?php if (!empty($owner['phone'])): ?>
-          <p class="poster-phone"><strong>Call:</strong> <?= rrp_h((string) $owner['phone']) ?></p>
+          <p class="poster-phone" hidden><strong>Call:</strong> <?= rrp_h((string) $owner['phone']) ?></p>
         <?php endif; ?>
         <?php $findUrl = rrp_app_url('pet.php?id=' . rawurlencode((string) $pet['public_id'])); ?>
         <div class="bar poster-find">
@@ -241,7 +245,7 @@ rrp_app_start(['nav' => 'lost']);
         </div>
       </div>
       <?php if (!empty($owner['phone'])): ?>
-        <label class="poster-phone-toggle"><input type="checkbox" id="posterShowPhone" checked /> Show my phone number on the poster</label>
+        <label class="poster-phone-toggle"><input type="checkbox" id="posterShowPhone" /> Show my phone number on the poster</label>
         <script>
         document.getElementById('posterShowPhone').addEventListener('change', function (e) { // QA B20: owner decides
           document.querySelectorAll('#lostPoster .poster-phone').forEach(function (el) { el.hidden = !e.target.checked; });

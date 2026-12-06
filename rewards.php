@@ -8,6 +8,8 @@ $owner = rrp_require_owner();
 $nav = rrp_owner_nav_context((int) $owner['id']);
 $balance = rrp_coin_balance((int) $owner['id']);
 $history = rrp_coin_history((int) $owner['id'], 15);
+// Coins earned for a pet that was later removed (e.g. sample pets) say so, instead of naming a pet the owner can't find.
+$petNames = array_map(static fn($p) => mb_strtolower(trim((string) $p['name'])), rrp_pets_by_owner((int) $owner['id']));
 $week = rrp_week_progress($owner, rrp_week_start($owner));
 $pct = rrp_week_discount_pct($owner);
 $ref = rrp_referral_progress((int) $owner['id']);
@@ -32,13 +34,13 @@ rrp_app_start(['nav' => 'settings']);
 
   <section class="care-card">
     <h3 class="label">This week</h3>
-    <p class="sub">Do every reminder and check in on <?= RRP_WEEK_MIN_ACTIVE_DAYS ?> days for a perfect week: 5% off your next Plus month each, up to 20%.</p>
+    <p class="sub">A perfect week: check in on <?= RRP_WEEK_MIN_ACTIVE_DAYS ?> days and finish every reminder due that week. Each perfect week takes 5% off your next Plus month, up to 20%.</p>
     <dl class="care-kv" style="margin-top:12px">
       <div><dt>Days checked in</dt><dd><b class="data"><?= (int) $week['active_days'] ?></b> / <?= (int) $week['need_days'] ?></dd></div>
-      <div><dt>Reminders done</dt><dd><b class="data"><?= (int) $week['done'] ?></b> / <?= (int) $week['due'] ?></dd></div>
+      <?php if ((int) $week['due'] > 0): ?><div><dt>Reminders done</dt><dd><b class="data"><?= (int) $week['done'] ?></b> / <?= (int) $week['due'] ?></dd></div><?php else: ?><div><dt>Reminders</dt><dd><small>None due this week</small></dd></div><?php endif; ?>
     </dl>
     <div class="care-meter" style="margin-top:10px"><span style="width:<?= (int) min(100, round(100 * min(1, $week['active_days'] / max(1, $week['need_days'])) * ($week['due'] ? $week['done'] / $week['due'] : 1))) ?>%"></span></div>
-    <p class="meta"><?= $week['perfect'] ? '🌟 On track for a perfect week!' : 'Keep going, SIPO will cheer you on.' ?> · <?= $pct > 0 ? 'Saved so far: <b>' . $pct . '% off</b>' : 'Your first perfect week takes <b>5% off</b>' ?></p>
+    <p class="meta"><?= $week['perfect'] ? '🌟 On track for a perfect week!' : 'Keep going, SIPO will cheer you on.' ?> · <?= $pct > 0 ? 'Saved so far: <b>' . $pct . '% off</b>' : 'Your first perfect week takes <b>5% off</b> your next Plus month.' ?></p>
   </section>
 
   <section class="care-card">
@@ -59,7 +61,7 @@ rrp_app_start(['nav' => 'settings']);
       <?php foreach ($history as $h): $amt = (int) $h['amount']; ?>
         <li>
           <span class="rw-amt<?= $amt < 0 ? ' is-neg' : '' ?>"><?= $amt > 0 ? '+' : '' ?><?= $amt ?></span>
-          <div><b><?= rrp_h((string) $h['description']) ?></b><small><?= rrp_h(substr((string) $h['created_at'], 0, 16)) ?> UTC</small></div>
+          <div><b><?= rrp_h(strtr((string) $h['description'], ['Profile: age years' => 'Profile: age', 'Profile: age months' => 'Profile: age', 'Profile: weight kg' => 'Profile: weight', 'Profile: birth date' => 'Profile: birthday'])) ?></b><small><?= rrp_h((new DateTimeImmutable((string) $h['created_at'], new DateTimeZone('UTC')))->setTimezone(rrp_sipo_owner_tz($owner))->format('M j, g:i A')) ?><?= preg_match('/ for (.+)$/u', (string) $h['description'], $fm) && !in_array(mb_strtolower(trim($fm[1])), $petNames, true) ? ' · pet removed' : '' ?></small></div>
         </li>
       <?php endforeach; ?>
     </ul>

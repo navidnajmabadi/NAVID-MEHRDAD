@@ -33,6 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             rrp_redirect('dashboard.php?pet=' . (int) ($_POST['pet_id'] ?? 0));
         }
+        if ($action === 'quick') {
+            // Quick logs on Today: Fed, Water (amount), Pee, Poop, Meds given, Weighed.
+            $qp = rrp_pet_by_id((int) ($_POST['pet_id'] ?? 0), (int) $owner['id']);
+            if ($qp) {
+                $r = rrp_quick_log($owner, $qp, (string) ($_POST['what'] ?? ''), ['ml' => ($_POST['ml_other'] ?? '') !== '' ? $_POST['ml_other'] : ($_POST['ml'] ?? null), 'weight' => $_POST['weight'] ?? null]);
+                rrp_flash_set(!empty($r['ok']) ? 'ok' : 'error', !empty($r['ok']) ? (string) $r['msg'] : (string) ($r['error'] ?? 'Could not save that.'));
+            }
+            rrp_redirect('dashboard.php?pet=' . (int) ($_POST['pet_id'] ?? 0));
+        }
         if ($action === 'lost_trigger') {
             $result = rrp_trigger_lost((int) $owner['id'], (int) ($_POST['pet_id'] ?? 0));
             if (!empty($result['ok'])) {
@@ -85,6 +94,7 @@ $name = strtok(trim(rrp_sipo_owner_nickname($owner)), ' ') ?: 'there'; // first 
 
 $status = null;
 $due = [];
+$openReminders = [];
 $walk = null;
 $food = null;
 $lostOpen = null;
@@ -94,7 +104,8 @@ if ($active) {
     } catch (Throwable $e) {
     }
     $now = rrp_sipo_local_now($owner)->format('Y-m-d');
-    foreach (rrp_care_open_reminders($activeId, 20) as $r) {
+    $openReminders = rrp_care_open_reminders($activeId, 20);
+    foreach ($openReminders as $r) {
         $local = (new DateTimeImmutable((string) $r['due_at'], new DateTimeZone('UTC')))->setTimezone(rrp_sipo_owner_tz($owner));
         $dupKey = mb_strtolower(trim((string) $r['title'])) . '|' . $local->format('Y-m-d H:i');
         if ($local->format('Y-m-d') <= $now && !isset($due[$dupKey])) { // same title + time once
@@ -121,6 +132,16 @@ if ($active) {
             $t = substr((string) $f['feed_time'], 0, 5);
             $h = (int) substr($t, 0, 2);
             $plan[] = ['t' => $t, 'icon' => $h < 11 ? 'sunbowl' : ($h < 17 ? 'plate' : 'moon'), 'color' => 'orange', 'title' => (string) ($f['label'] ?: 'Meal'), 'detail' => date('g:i A', strtotime($t)) . (!empty($f['portion_note']) ? ' · ' . $f['portion_note'] : '')];
+        }
+    } catch (Throwable $e) {
+    }
+    try {
+        // Medicines and supplements with a daily time (medication_schedules), until their end date.
+        $ms = rrp_db()->prepare('SELECT name, dose_note, schedule_time, kind FROM medication_schedules WHERE pet_id = ? AND active = 1 AND schedule_time IS NOT NULL AND (ends_on IS NULL OR ends_on >= ?) ORDER BY schedule_time');
+        $ms->execute([$activeId, rrp_sipo_local_now($owner)->format('Y-m-d')]);
+        foreach ($ms->fetchAll() as $m) {
+            $t = substr((string) $m['schedule_time'], 0, 5);
+            $plan[] = ['t' => $t, 'icon' => 'pill', 'color' => 'green', 'title' => (string) $m['name'], 'detail' => date('g:i A', strtotime($t)) . (!empty($m['dose_note']) ? ' · ' . $m['dose_note'] : '')];
         }
     } catch (Throwable $e) {
     }
@@ -179,33 +200,70 @@ rrp_app_start(['nav' => 'settings']);
         <p class="sub">Nothing planned yet. Ask SIPO to plan <?= rrp_h($active['name']) ?>’s routines.</p>
         <a class="ui-add" href="routines.php"><?= rrp_ui_icon('plus', 'blue', 24) ?> Add a routine</a>
       <?php endif; ?>
-      <?php if ($daily): ?>
-        <div class="ui-chips" style="margin-top:10px">
-          <a class="ui-chip" href="si-chat.php?ask=home"><?= rrp_ui_icon('bowl', 'orange', 19) ?>Fed</a>
-          <?php $ico = ['water' => 'drop', 'pee' => 'pee', 'poop' => 'poop', 'teeth' => 'brush']; foreach ($daily as $kind => $d): if ($kind === 'teeth') continue; ?>
-            <form method="post" action="routines.php?pet=<?= (int) $activeId ?>">
-              <input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" /><input type="hidden" name="back" value="dashboard.php" />
-              <button type="submit" class="ui-chip<?= $d['count'] ? ' is-done' : '' ?>"><?= rrp_ui_icon($ico[$kind] ?? 'paw', $d['count'] ? 'blue' : 'ink', 22) ?><?= rrp_h($d['label']) ?><?= $d['count'] ? ' ×' . (int) $d['count'] : '' ?></button>
-            </form>
-          <?php endforeach; ?>
-          <a class="ui-chip" href="si-chat.php?ask=home"><?= rrp_ui_icon('pill', 'ink', 19) ?>Meds</a>
-          <a class="ui-chip is-done" href="si-chat.php?ask=health"><?= rrp_ui_icon('scale', 'blue', 19) ?>Weighed</a>
-        </div>
-      <?php endif; ?>
     </section>
+
+    <?php
+    $qt = rrp_quick_today($owner, $active);
+    $wUnit = rrp_units($owner)['weight'];
+    $hidden = '<input type="hidden" name="csrf" value="' . rrp_h($csrf) . '" /><input type="hidden" name="action" value="quick" /><input type="hidden" name="pet_id" value="' . (int) $activeId . '" />';
+    $chip = static function (string $what, string $icon, string $label, int $n) use ($hidden): string {
+        return '<form method="post">' . $hidden . '<input type="hidden" name="what" value="' . $what . '" />'
+            . '<button type="submit" class="ui-chip' . ($n ? ' is-done' : '') . '">' . rrp_ui_icon($icon, $n ? 'blue' : 'ink', 20) . rrp_h($label) . ($n ? ' ×' . $n : '') . '</button></form>';
+    };
+    ?>
+    <section class="ui-card quick-log" aria-labelledby="quickTitle">
+      <h2 id="quickTitle">Quick log</h2>
+      <div class="quick-grid">
+        <?= $chip('fed', 'bowl', 'Fed', $qt['fed']) ?>
+        <button type="button" class="ui-chip<?= $qt['water'] ? ' is-done' : '' ?>" data-quick-open="qWater" aria-expanded="false"><?= rrp_ui_icon('drop', $qt['water'] ? 'blue' : 'ink', 20) ?><?= $qt['water_ml'] ? $qt['water_ml'] . ' ml' : 'Water' ?></button>
+        <?= $chip('pee', 'pee', 'Pee', $qt['pee']) ?>
+        <?= $chip('poop', 'poop', 'Poop', $qt['poop']) ?>
+        <?= $chip('meds', 'pill', 'Meds', $qt['meds']) ?>
+        <button type="button" class="ui-chip<?= $qt['weighed'] ? ' is-done' : '' ?>" data-quick-open="qWeight" aria-expanded="false"><?= rrp_ui_icon('scale', $qt['weighed'] ? 'blue' : 'ink', 20) ?><?= $qt['weighed'] ? 'Weighed' : 'Weigh' ?></button>
+      </div>
+      <form method="post" class="quick-panel" id="qWater" hidden>
+        <?= $hidden ?><input type="hidden" name="what" value="water" />
+        <p class="quick-q">How much water did <?= rrp_h($active['name']) ?> get?</p>
+        <div class="quick-presets">
+          <?php foreach ([50, 100, 250] as $ml): ?><button type="submit" name="ml" value="<?= $ml ?>" class="ui-chip"><?= $ml ?> ml</button><?php endforeach; ?>
+        </div>
+        <label class="quick-own"><span>Other amount</span><input type="number" name="ml_other" inputmode="numeric" min="1" max="5000" placeholder="ml" /><button type="submit" class="ui-btn sm">Save</button></label>
+      </form>
+      <form method="post" class="quick-panel" id="qWeight" hidden>
+        <?= $hidden ?><input type="hidden" name="what" value="weight" />
+        <label class="quick-own"><span><?= rrp_h($active['name']) ?>’s weight today</span><input type="text" name="weight" inputmode="decimal" required placeholder="<?= rrp_h($wUnit) ?>" value="<?= !empty($active['weight_kg']) ? rrp_h(rrp_units_num(rrp_weight_show((float) $active['weight_kg'], $owner))) : '' ?>" /><b><?= rrp_h($wUnit) ?></b><button type="submit" class="ui-btn sm">Save</button></label>
+      </form>
+    </section>
+    <script>
+    (function () {
+      // Delegated: the "Log weight" button further down opens the same box.
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-quick-open]');
+        if (!b) return;
+        var id = b.getAttribute('data-quick-open'), p = document.getElementById(id), open = p.hidden;
+        document.querySelectorAll('.quick-panel').forEach(function (x) { x.hidden = true; });
+        document.querySelectorAll('[data-quick-open]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        p.hidden = !open;
+        document.querySelectorAll('[data-quick-open="' + id + '"]').forEach(function (x) { x.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+        if (open) { p.scrollIntoView({block: 'nearest', behavior: 'smooth'}); if (id === 'qWeight') p.querySelector('input[name=weight]').focus(); }
+      });
+    })();
+    </script>
 
     <?php if ($noWeight): ?>
       <section class="ui-card ui-split">
         <span class="ui-split" style="gap:14px"><?= rrp_ui_icon('scale', 'blue', 34) ?><b class="ui-wprompt">Add <?= rrp_h($active['name']) ?>’s weight to get a calorie target</b></span>
-        <a class="ui-btn sm" href="si-chat.php?ask=health">Log weight</a>
+        <button type="button" class="ui-btn sm" data-quick-open="qWeight" aria-expanded="false">Log weight</button>
       </section>
     <?php endif; ?>
 
     <section class="ui-card">
       <div class="ui-row" style="border:0;padding-top:4px"><?= rrp_ui_icon('walk', 'blue', 34) ?><span class="ui-row-txt"><b style="color:var(--blue)"><?= (int) ($walk['today_minutes'] ?? 0) ?> min today</b></span><a class="ui-link" href="walk.php">Start a walk</a></div>
-      <div class="ui-row"><?= rrp_ui_icon('plate', 'blue', 34) ?><span class="ui-row-txt"><b class="ui-kcal"><span><?= (int) ($food['eaten_kcal'] ?? 0) ?> kcal</span> — <?= $noWeight ? 'add weight to see today’s target' : ($food && $food['percent'] !== null ? (int) $food['percent'] . '% of the day' : 'today') ?></b></span></div>
-      <?php if (!$due): ?>
-        <p class="ui-banner" style="margin-top:6px"><?= rrp_ui_icon('info', 'orange', 26) ?><span>No routines set up yet — tell SIPO when <?= rrp_h($active['name']) ?> was last vaccinated.</span></p>
+      <div class="ui-row"><?= rrp_ui_icon('plate', 'blue', 34) ?><span class="ui-row-txt"><b class="ui-kcal"><?php if ($noWeight): ?>Add weight to see today’s food target<?php elseif (!empty($food['target_kcal'])): ?><span><?= (int) ($food['eaten_kcal'] ?? 0) ?> of <?= (int) $food['target_kcal'] ?> kcal</span> today<?php if (!empty($food['unknown_meals'])): ?> · <?= (int) $food['unknown_meals'] ?> meal<?= $food['unknown_meals'] == 1 ? '' : 's' ?> without kcal<?php endif; ?><?php else: ?><span><?= (int) ($food['eaten_kcal'] ?? 0) ?> kcal</span> today<?php endif; ?></b></span></div>
+      <?php if (!$openReminders): ?>
+        <p class="ui-banner" style="margin-top:6px"><?= rrp_ui_icon('info', 'orange', 26) ?><span>No routines set up yet. Tell SIPO when <?= rrp_h($active['name']) ?> was last vaccinated.</span></p>
+      <?php elseif (!$due): $nx = $openReminders[0]; $nxAt = (new DateTimeImmutable((string) $nx['due_at'], new DateTimeZone('UTC')))->setTimezone(rrp_sipo_owner_tz($owner)); ?>
+        <p class="ui-banner is-calm" style="margin-top:6px"><?= rrp_ui_icon('info', 'blue', 26) ?><span>Nothing due today. Next: <?= rrp_h((string) $nx['title']) ?>, <?= rrp_h($nxAt->format('M j')) ?>.</span></p>
       <?php endif; ?>
     </section>
 

@@ -69,7 +69,7 @@ function rrp_vm_pet_panel(array $pet): array
     foreach ([
         'Breed' => $pet['breed'] ?? null,
         'Sex' => ($pet['sex'] ?? 'unknown') !== 'unknown' ? ucfirst((string) $pet['sex']) : null,
-        'Age' => !empty($pet['age_years']) ? rtrim(rtrim((string) $pet['age_years'], '0'), '.') . ' y' : null,
+        'Age' => rrp_vm_age_label($pet),
         'Weight' => !empty($pet['weight_kg']) ? rrp_fmt_weight((float) $pet['weight_kg']) : null,
     ] as $k => $v) {
         $profile[] = ['label' => $k, 'value' => $v];

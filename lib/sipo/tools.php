@@ -606,7 +606,8 @@ function rrp_sipo_update_pet_fields(int $petId, int $ownerId, array $args): arra
     try {
         rrp_db()->prepare('UPDATE pets SET ' . implode(', ', $sets) . ' WHERE id = ? AND owner_id = ?')->execute($vals);
         foreach ($saved as $k) {
-            rrp_coin_award($ownerId, 'profile_field', 'Profile: ' . str_replace('_', ' ', $k), 'profile:' . $k, $petId, $petId);
+            $label = ['age_years' => 'age', 'age_months' => 'age', 'weight_kg' => 'weight', 'birth_date' => 'birthday', 'magic_word' => 'magic word', 'identifying_marks' => 'marks', 'walk_goal_minutes' => 'walk goal'][$k] ?? str_replace('_', ' ', $k);
+            rrp_coin_award($ownerId, 'profile_field', 'Profile: ' . $label, 'profile:' . $k, $petId, $petId);
         }
         if (in_array('weight_kg', $saved, true)) {
             rrp_weight_log($petId, (float) $args['weight_kg'], 'sipo');

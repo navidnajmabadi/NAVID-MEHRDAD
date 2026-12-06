@@ -94,6 +94,7 @@ rrp_admin_shell_start('Insights', 'insights');
     </section>
   </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../assets/js/map-tiles.js"></script>
 <script>
 (function(){
   var pts = <?= json_encode(array_map(static fn($p) => [(float) $p['lat'], (float) $p['lng'], (int) $p['n']], $points)) ?>;

@@ -21,7 +21,7 @@ rrp_admin_shell_start('Overview', 'home');
 
   <div class="ad-kpis">
     <div class="ad-kpi"><b><?= (int) $stats['users_total'] ?></b><span>Owners (<?= (int) $stats['users_active'] ?> active, <?= (int) $stats['users_suspended'] ?> suspended)</span></div>
-    <div class="ad-kpi"><b><?= (int) $stats['pets_total'] ?></b><span>Pets: <?= (int) $stats['pets_by_type']['dog'] ?> dogs, <?= (int) $stats['pets_by_type']['cat'] ?> cats, <?= (int) $stats['pets_by_type']['rabbit'] + (int) $stats['pets_by_type']['custom'] ?> other</span></div>
+    <div class="ad-kpi"><b><?= (int) $stats['pets_total'] ?></b><?php $nd = (int) $stats['pets_by_type']['dog']; $nc = (int) $stats['pets_by_type']['cat']; $no = (int) $stats['pets_by_type']['rabbit'] + (int) $stats['pets_by_type']['custom']; ?><span>Pets: <?= $nd ?> <?= $nd === 1 ? 'dog' : 'dogs' ?>, <?= $nc ?> <?= $nc === 1 ? 'cat' : 'cats' ?>, <?= $no ?> other</span></div>
     <div class="ad-kpi <?= $stats['open_lost'] ? 'is-bad' : '' ?>"><b><?= (int) $stats['open_lost'] ?></b><span>Open lost-pet alerts · scans 24h: <?= (int) $stats['scans_24h'] ?></span></div>
     <div class="ad-kpi <?= $stats['open_tickets'] ? 'is-warn' : '' ?>"><b><?= (int) $stats['open_tickets'] ?></b><span>Open tickets</span></div>
   </div>

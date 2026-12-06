@@ -22,7 +22,7 @@ rrp_layout_head('Walk — SIPAW', [
 rrp_app_start(['nav' => false]);
 ?>
 <div class="topbar">
-  <a class="iconbtn" href="daily.php" aria-label="Back"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+  <a class="iconbtn" href="daily.php" aria-label="Back" onclick="if (document.referrer.indexOf(location.origin + '/') === 0 &amp;&amp; history.length > 1) { history.back(); return false; }"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
   <div class="center"><h2>Walk · <?= rrp_h($pet['name']) ?></h2></div>
   <span style="width:40px"></span>
 </div>
@@ -38,6 +38,7 @@ rrp_app_start(['nav' => false]);
   <button class="btn outline" id="wStop" type="button" hidden>Finish &amp; save</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/js/map-tiles.js"></script>
 <script>
 (function(){
   var csrf = <?= json_encode($csrf) ?>, petId = <?= (int) $pet['id'] ?>;

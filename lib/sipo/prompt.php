@@ -263,6 +263,10 @@ function rrp_sipo_care_blocks(array $owner, array $pet): array
         }
     } catch (Throwable $e) {
     }
+    $today = rrp_sipo_today_block($owner, $pet);
+    if ($today !== '') {
+        $out['Today (exactly what the owner sees on the Today page)'] = $today;
+    }
     $open = rrp_care_open_reminders($petId);
     if ($open) {
         $out['Open reminders'] = implode("\n", array_map(static function (array $r) use ($owner) {
@@ -475,6 +479,59 @@ function rrp_sipo_profile_progress(array $pet): array
         'percent' => (int) round(100 * $done / count($items)),
         'missing' => array_keys(array_filter($items, static fn($v) => !$v)),
     ];
+}
+
+/**
+ * The live Today page in a few lines: meals and medicines with times, what is due today, and what was already logged.
+ * SIPO answers "what do I need to do today" from this, and does not ask about anything already logged today.
+ */
+function rrp_sipo_today_block(array $owner, array $pet): string
+{
+    $petId = (int) $pet['id'];
+    $tz = rrp_sipo_owner_tz($owner);
+    $now = new DateTimeImmutable('now', $tz);
+    $day = $now->format('Y-m-d');
+    // The rule rides with the data, so it applies whatever core prompt version is live.
+    $lines = ['Live data. When asked what is due or what to do today, answer from here; never say you cannot see the app or dashboard.',
+        'Date ' . $now->format('D Y-m-d H:i') . ' (owner local time).'];
+    try {
+        $plan = [];
+        foreach (rrp_feed_list($petId) as $f) {
+            if ((int) ($f['active'] ?? 1) === 1) {
+                $plan[] = substr((string) $f['feed_time'], 0, 5) . ' ' . ($f['label'] ?: 'meal') . (!empty($f['portion_note']) ? ' (' . $f['portion_note'] . ')' : '');
+            }
+        }
+        $ms = rrp_db()->prepare('SELECT name, dose_note, schedule_time FROM medication_schedules WHERE pet_id = ? AND active = 1 AND schedule_time IS NOT NULL AND (ends_on IS NULL OR ends_on >= ?) ORDER BY schedule_time');
+        $ms->execute([$petId, $day]);
+        foreach ($ms->fetchAll() as $m) {
+            $plan[] = substr((string) $m['schedule_time'], 0, 5) . ' ' . $m['name'] . (!empty($m['dose_note']) ? ' (' . $m['dose_note'] . ')' : '');
+        }
+        foreach (rrp_care_open_reminders($petId, 20) as $r) {
+            $local = (new DateTimeImmutable((string) $r['due_at'], new DateTimeZone('UTC')))->setTimezone($tz);
+            if ($local->format('Y-m-d') <= $day) {
+                $plan[] = ($local->format('Y-m-d') < $day ? 'OVERDUE ' : $local->format('H:i') . ' ') . $r['title'];
+            }
+        }
+        sort($plan);
+        $lines[] = 'Plan: ' . ($plan ? implode('; ', $plan) : 'nothing scheduled for today') . '.';
+        $q = rrp_quick_today($owner, $pet);
+        $done = [];
+        foreach (['fed' => 'meals', 'pee' => 'pee', 'poop' => 'poop', 'meds' => 'medicine given'] as $k => $label) {
+            if ($q[$k] > 0) {
+                $done[] = $label . ' x' . $q[$k];
+            }
+        }
+        if ($q['water'] > 0) {
+            $done[] = 'water ' . ($q['water_ml'] > 0 ? $q['water_ml'] . ' ml' : 'x' . $q['water']);
+        }
+        if ($q['weighed']) {
+            $done[] = 'weighed';
+        }
+        $lines[] = 'Logged today: ' . ($done ? implode(', ', $done) . '. Do not ask about these again today.' : 'nothing yet.');
+    } catch (Throwable $e) {
+        return '';
+    }
+    return implode("\n", $lines);
 }
 
 /** @return list<string> */

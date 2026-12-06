@@ -32,7 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? n
 }
 
 $sum = $pets ? rrp_expense_summary($owner, $petFilter, 12) : null;
-$money = static fn(float $v, string $c) => ($c === 'USD' ? '$' : ($c === 'EUR' ? '€' : $c . ' ')) . number_format($v, $v >= 100 ? 0 : 2);
+// Whole amounts without cents (CAD 120), others with two (CAD 16.58): one rule for every number on the page.
+$money = static fn(float $v, string $c) => ($c === 'USD' ? '$' : ($c === 'EUR' ? '€' : $c . ' ')) . number_format($v, abs($v - round($v)) < 0.005 ? 0 : 2);
 $csrf = rrp_csrf_token();
 $today = rrp_sipo_local_now($owner)->format('Y-m-d');
 
@@ -70,7 +71,8 @@ rrp_app_start(['nav' => 'settings']);
 
     <section class="ui-card">
       <h2 style="font-size:24px;color:var(--ui-orange)"><?= rrp_h(date('F')) ?> · <?= rrp_h($money($sum['this_month'], $sum['currency'])) ?></h2>
-      <?php if ($sum['this_month'] <= 0): ?><p class="sub">Nothing spent yet</p><?php endif; ?>
+      <?php if ($sum['this_month'] <= 0): ?><p class="sub">Nothing spent yet this month</p><?php endif; ?>
+      <?php if ($sum['by_category']): ?><h3 class="label" style="margin-top:14px">By category · last 12 months</h3><?php endif; ?>
       <?php $catIco = ['food' => 'plate', 'vet' => 'stethoscope', 'groom' => 'scissors', 'meds' => 'pill', 'supplies' => 'paw']; foreach ($sum['by_category'] as $c => $v): echo rrp_ui_row($catIco[$c] ?? 'receipt', (string) (RRP_EXPENSE_CATEGORIES[$c] ?? $c), '', 'orange', '<b class="ui-big">' . rrp_h($money($v, $sum['currency'])) . '</b>'); endforeach; ?>
       <p style="margin:14px 0 0"><button type="button" class="ui-btn block" onclick="var d=document.getElementById('addExp');d.open=true;d.scrollIntoView({behavior:'smooth'})"><?= rrp_ui_icon('plus', 'orange', 22) ?> Add expense</button></p>
     </section>

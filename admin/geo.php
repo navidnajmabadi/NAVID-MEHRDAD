@@ -38,5 +38,6 @@ rrp_admin_shell_start('Map / cities', 'geo');
 window.RRP_ADMIN_GEO = <?= json_encode($points, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+<script src="../assets/js/map-tiles.js"></script>
 <script src="../assets/js/admin-geo.js" defer></script>
 <?php rrp_admin_shell_end(); ?>

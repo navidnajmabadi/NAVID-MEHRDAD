@@ -290,3 +290,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .st-form :is(input,select){margin:0!important}.st-form label{margin:0!important}
 .is-embed .menu-btn{display:none!important}.is-embed .pg-head.is-center{margin-top:0}
 .is-embed .topbar{display:none!important}.is-embed .app-main>.pad:first-of-type{padding-top:4px}
+
+/* Quick log on Today: Fed, Water (amount), Pee, Poop, Meds given, Weighed */
+.quick-log h2{margin-bottom:10px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick-grid form{margin:0;display:flex}
+.quick-grid .ui-chip{width:100%;justify-content:center;min-height:44px;padding:0 8px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.quick-panel{margin-top:12px;padding:12px;border-radius:16px;background:#F6EFE6}
+.quick-q{margin:0 0 8px;font-weight:700}
+.quick-presets{display:flex;gap:8px;margin-bottom:10px}
+.quick-presets .ui-chip{background:#fff;min-height:44px}
+.quick-own{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.quick-own span{flex-basis:100%;font-size:14px}
+.quick-own input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid #E5D9CA;border-radius:12px;font:500 16px/1 inherit;background:#fff}
+.ui-banner.is-calm{background:var(--ui-blue-soft);border-color:transparent}
+
+/* Pet profile: Back and Edit stay above the pet photo, and Back clears the menu button (top left) */
+.profile-hero .back,.profile-hero .edit{z-index:3;width:44px;height:44px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.profile-hero .back{left:68px}
+.is-embed .profile-hero .back{left:16px}
