@@ -343,23 +343,45 @@ function rrp_naki_prune_memory(): int
     return $removed;
 }
 
-/** Cron worker (every 15 min via cron/sipo-nudges.php): small scoring batch; evolve/review once a day. */
+/** True when Admin → NAKI brain is set to run on its own (off by default: NAKI runs when the admin presses Run). */
+function rrp_naki_auto_enabled(): bool
+{
+    return rrp_setting('naki_auto', '0') === '1';
+}
+
+/**
+ * Cron worker (every 15 min): does nothing unless automatic mode is on. Then a small scoring batch,
+ * and the full cycle once a day.
+ */
 function rrp_naki_tick(): array
 {
+    if (!rrp_naki_auto_enabled()) {
+        return ['skipped' => 'manual mode'];
+    }
     $stats = ['score' => rrp_naki_score_recent(10)];
     $today = gmdate('Y-m-d');
     $done = rrp_db()->query("SELECT COUNT(*) FROM si_brain_runs WHERE run_week = '{$today}' AND model = 'naki-daily'")->fetchColumn();
     if ((int) $done > 0) {
         return $stats;
     }
-    rrp_db()->prepare("INSERT INTO si_brain_runs (run_week, model, status) VALUES (?, 'naki-daily', 'running')")->execute([$today]);
+    return $stats + rrp_naki_run_cycle('schedule', false);
+}
+
+/**
+ * One full NAKI cycle: review fixes already live (keep or roll back), clean memory, rebuild the brain graph,
+ * and propose a new prompt fix (always when $forcePropose, else only every RRP_NAKI_EVOLVE_DAYS days).
+ */
+function rrp_naki_run_cycle(string $source, bool $forcePropose): array
+{
+    rrp_db()->prepare("INSERT INTO si_brain_runs (run_week, model, status) VALUES (?, 'naki-daily', 'running')")->execute([gmdate('Y-m-d')]);
     $runId = (int) rrp_db()->lastInsertId();
+    $stats = [];
     $stats['review'] = rrp_naki_review_applied();
     $stats['pruned'] = rrp_naki_prune_memory();
     $stats['graph'] = rrp_graph_rebuild(); // regroup the last 30 days of requests for the brain graph
     $last = rrp_db()->query("SELECT MAX(created_at) FROM naki_proposals")->fetchColumn();
-    if (!$last || strtotime((string) $last . ' UTC') < time() - RRP_NAKI_EVOLVE_DAYS * 86400) {
-        $stats['propose'] = rrp_naki_propose('schedule');
+    if ($forcePropose || !$last || strtotime((string) $last . ' UTC') < time() - RRP_NAKI_EVOLVE_DAYS * 86400) {
+        $stats['propose'] = rrp_naki_propose($source);
     }
     rrp_db()->prepare("UPDATE si_brain_runs SET status = 'done', summary_md = ?, finished_at = UTC_TIMESTAMP() WHERE id = ?")
         ->execute([json_encode($stats), $runId]);

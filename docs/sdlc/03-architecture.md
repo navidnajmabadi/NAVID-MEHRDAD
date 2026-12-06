@@ -87,14 +87,14 @@ Key ideas:
 - **Limits** (cool-down, daily caps) exist but are off during the test period (`sipo.limits_enabled`). The **trial rules** are separate (`lib/access.php`, switch in Admin → Pricing): owners past the trial without Plus cannot chat, and SIPO sends them no messages.
 
 ## NAKI, the red team
-Scores real replies (emails/phones removed first), runs a fixed exam of 6 cases against the live prompt, proposes a small prompt edit every 3 days,
+Scores real replies (emails/phones removed first), runs a fixed exam of 6 cases against the live prompt, proposes a small prompt edit (when the admin presses Run NAKI now; every 3 days only if automatic mode is on),
 applies it only if the exam does not get worse, keeps versions in `si_prompt_versions`, and rolls back if live quality drops by more than 0.3.
 The brain graph (TF-IDF nearest neighbours, no paid embeddings) groups requests by topic; the test lab runs manual and AI-made test cases.
 Uses a separate key (`openai.brain_api_key`).
 
 ## Background jobs
 `cron/tick.php?key=<cron_secret>` every 5 minutes. Every run: lost-pet escalation, reminders, follow-ups, meals, food supply, onboarding nudge, heartbeat.
-Every 15 minutes: pattern watch, learning, SIPO nudges, rewards, renewal reminders, **auto-renew charges**, weekly report (Sundays), NAKI.
+Every 15 minutes: pattern watch, learning, SIPO nudges, rewards, renewal reminders, **auto-renew charges**, weekly report (Sundays), NAKI (only when Admin → NAKI brain is set to automatic; by default it runs only from the Run NAKI now button, `rrp_naki_run_cycle`).
 Older per-job URLs still work but should be removed from the hosting cron list.
 
 ## Data (about 80 tables, `sql/001` to `034`)

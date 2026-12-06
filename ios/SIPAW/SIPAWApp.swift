@@ -120,7 +120,6 @@ struct PetTabBar: View {
 /// Shown on Home, Health, SIPO and Routines once the free trial is over and there is no Plus.
 struct TrialEndedView: View {
     @EnvironmentObject var api: API
-    @EnvironmentObject var store: StoreManager
     @Binding var tab: AppTab
     @State private var showLost = false
 
@@ -137,15 +136,11 @@ struct TrialEndedView: View {
                     Text("Get SIPAW Plus").font(.system(size: 17, weight: .heavy, design: .rounded))
                         .frame(maxWidth: .infinity, minHeight: 52).background(Theme.blue, in: Capsule()).foregroundStyle(.white)
                 }
-                Button { Task { await store.restore() } } label: {
-                    Text("Restore purchases").font(.system(size: 15, weight: .heavy, design: .rounded))
+                Button { Task { try? await api.loadMe() } } label: {
+                    Text("I already subscribed").font(.system(size: 15, weight: .heavy, design: .rounded))
                         .frame(maxWidth: .infinity, minHeight: 46)
                         .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Theme.edge, lineWidth: 1.5))
                         .foregroundStyle(Theme.text)
-                }.disabled(store.busy)
-                if !store.message.isEmpty {
-                    Text(store.message).font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(store.failed ? Color(hex: 0xB4232A) : Theme.text).multilineTextAlignment(.center)
                 }
                 Button { showLost = true } label: {
                     Label("Pet lost? Lost mode stays free", systemImage: "mappin.and.ellipse")
