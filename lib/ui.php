@@ -123,3 +123,34 @@ function rrp_ui_icon_for_title(string $title): string
     }
     return 'bell';
 }
+
+/**
+ * A quick-log chip. With nothing logged today a tap logs one. Once something is logged, a tap turns the
+ * chip into a tiny "− N +" editor in place (the count can go back to 0). Both buttons post the same form;
+ * "−" adds undo=1, "+" adds stay=1 (the page reopens the editor after saving). $hidden carries the form's own fields (csrf, action, pet, kind).
+ */
+function rrp_ui_quick_chip(string $hidden, string $kind, string $icon, string $label, int $n): string
+{
+    static $js = false;
+    $id = 'q-' . preg_replace('/[^a-z]/', '', $kind);
+    $ico = rrp_ui_icon($icon, $n ? 'blue' : 'ink', 19);
+    $out = '<form method="post" class="qchip" id="' . $id . '">' . $hidden;
+    if ($n <= 0) {
+        $out .= '<button type="submit" class="ui-chip">' . $ico . rrp_h($label) . '</button>';
+    } else {
+        $out .= '<button type="button" class="ui-chip is-done" data-qedit aria-label="' . rrp_h($label) . ' ' . $n . ', change">' . $ico . rrp_h($label) . ' ×' . $n . '</button>'
+            . '<span class="ui-chip is-done qedit" hidden>'
+            . '<button type="submit" name="undo" value="1" aria-label="One less ' . rrp_h($label) . '">−</button>'
+            . '<b>' . $ico . $n . '</b>'
+            . '<button type="submit" name="stay" value="1" aria-label="One more ' . rrp_h($label) . '">+</button></span>';
+    }
+    $out .= '</form>';
+    if (!$js) {
+        $js = true;
+        $out .= '<script>(function(){function shut(){document.querySelectorAll(".qchip .qedit:not([hidden])").forEach(function(e){e.hidden=true;e.previousElementSibling.hidden=false;});}'
+            . 'function open(f){var b=f&&f.querySelector("[data-qedit]");if(!b)return;shut();b.hidden=true;b.nextElementSibling.hidden=false;}'
+            . 'document.addEventListener("click",function(e){var b=e.target.closest("[data-qedit]");if(b){open(b.form);return;}if(!e.target.closest(".qedit"))shut();});'
+            . 'if(/^#q-[a-z]+$/.test(location.hash))open(document.querySelector(location.hash));})();</script>';
+    }
+    return $out;
+}

@@ -117,6 +117,7 @@ Stored units are always kg and km. Times are stored in UTC; each owner has a tim
 
 ## Small rules added Dec 2026
 - Quick logs: water amount in `pet_daily_checks.amount_ml` (migration 034); "meds given" is a `pet_daily_checks` row of kind `meds` and closes a medicine reminder due today; a bathroom log of the same kind within 60 s is treated as the same event.
+- Quick-log chips (Today and Routines) come from `rrp_ui_quick_chip()` in `lib/ui.php`. A chip with a count today turns into a "− N +" editor when tapped; "−" posts `undo=1` and `rrp_quick_undo()` deletes today's newest row of that kind (`pet_daily_checks`, `pet_bathroom_logs` or `feeding_logs`). Paw coins already given are not taken back.
 - Maps: `assets/js/map-tiles.js` (load after Leaflet) uses OSM's current tile address and shows a note and reports to Admin → Errors when tiles fail.
 - `404.php` is the site's own not-found page (`ErrorDocument` in `.htaccess`); `/spending` goes to `finance.php`.
 
