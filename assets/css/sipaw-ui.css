@@ -304,3 +304,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .quick-own span{flex-basis:100%;font-size:14px}
 .quick-own input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid #E5D9CA;border-radius:12px;font:500 16px/1 inherit;background:#fff}
 .ui-banner.is-calm{background:var(--ui-blue-soft);border-color:transparent}
+
+/* Pet profile: Back and Edit stay above the pet photo, and Back clears the menu button (top left) */
+.profile-hero .back,.profile-hero .edit{z-index:3;width:44px;height:44px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.profile-hero .back{left:68px}
+.is-embed .profile-hero .back{left:16px}

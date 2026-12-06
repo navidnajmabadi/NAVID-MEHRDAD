@@ -146,5 +146,5 @@ rrp_app_start(['nav' => 'health']);
 <?php
 rrp_app_end([
     'nav' => 'health', 'unread' => $nav['unread'], 'lost_active' => $nav['lost_active'],
-    'scripts' => !empty($vm['walks']['last']['route']) ? ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'] : [],
+    'scripts' => !empty($vm['walks']['last']['route']) ? ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 'assets/js/map-tiles.js'] : [],
 ]);

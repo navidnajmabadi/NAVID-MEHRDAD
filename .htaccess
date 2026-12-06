@@ -1,5 +1,6 @@
 # siPaw — web root hardening (safe to keep in git)
 DirectoryIndex index.php index.html
+ErrorDocument 404 /404.php
 
 # Block git metadata if the clone lives in the web root
 RedirectMatch 404 /\.git
@@ -26,6 +27,8 @@ RedirectMatch 404 /\.git
   # Pretty blog URLs → PHP handlers
   RewriteRule ^blog/?$ blog.php [L,QSA]
   RewriteRule ^blog/([a-z0-9\-]+)/?$ blog-post.php?slug=$1 [L,QSA]
+  # Old links from earlier versions: the Expenses page was /spending
+  RewriteRule ^(spending|expenses)/?$ finance.php [L,QSA]
   # Clean URLs: /dashboard → dashboard.php (top-level pages only; real files and folders win)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

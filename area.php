@@ -57,6 +57,7 @@ rrp_app_start(['nav' => 'settings']);
   <div class="gap"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+<script src="assets/js/map-tiles.js"></script>
 <script>
 (function(){
   var lat = parseFloat(document.getElementById('lat').value)||43.65;

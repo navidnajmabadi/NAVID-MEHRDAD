@@ -39,6 +39,11 @@ function rrp_vm_health(array $owner, array $pet): array
     }
     $active = array_values(array_filter($treatments, static fn($t) => $t['status'] === 'active'));
     $state = $alerts ? 'attention' : ($active ? 'treatment' : 'good');
+    // Nothing recorded at all (no weight, no known routine, no labs, no treatment): never say "doing well".
+    $known = array_filter($routines, static fn($r) => ($r['state'] ?? 'unknown') !== 'unknown');
+    if ($state === 'good' && !$known && !$labs && !$treatments && empty($pet['weight_kg'])) {
+        $state = 'empty';
+    }
 
     return [
         'pet' => rrp_sipo_pet_brief($pet) + [
@@ -52,6 +57,7 @@ function rrp_vm_health(array $owner, array $pet): array
             'state' => $state,
             'headline' => match ($state) {
                 'good' => $pet['name'] . ' is doing well',
+                'empty' => 'No records yet for ' . $pet['name'],
                 'treatment' => $pet['name'] . ' is under vet care',
                 default => $pet['name'] . ' needs a look',
             },
@@ -77,7 +83,11 @@ function rrp_vm_age_label(array $pet): ?string
     if ($m === null) {
         return null;
     }
-    return $m < 24 ? $m . ' months' : intdiv($m, 12) . ' years';
+    if ($m < 1) {
+        // SIPO records "under 1 year" as 0 years: never show "0 months" or "0 y".
+        return !empty($pet['birth_date']) ? 'Under 1 month' : 'Under 1 year';
+    }
+    return $m < 24 ? $m . ($m === 1 ? ' month' : ' months') : intdiv($m, 12) . ' years';
 }
 
 /** Weight history from dated weight facts (written by update_pet_profile). */
@@ -200,10 +210,10 @@ function rrp_vm_health_top(array $owner, array $pet, array $vm): array
     $money = static fn(float $v, string $c) => ($c === 'USD' ? '$' : ($c === 'EUR' ? '€' : $c . ' ')) . number_format($v, $v >= 100 ? 0 : 2);
 
     $kpis = [
-        ['label' => 'Status', 'value' => ['good' => 'Good', 'treatment' => 'Vet care', 'attention' => 'Check'][$vm['status']['state']] ?? '–',
-            'sub' => count($vm['status']['alerts']) . ' alerts', 'state' => $vm['status']['state'] === 'good' ? 'ok' : 'warn', 'href' => '#sec-overview'],
+        ['label' => 'Status', 'value' => ['good' => 'Good', 'treatment' => 'Vet care', 'attention' => 'Check', 'empty' => 'No records'][$vm['status']['state']] ?? '–',
+            'sub' => $vm['status']['state'] === 'empty' ? 'tell SIPO to start' : count($vm['status']['alerts']) . ' alerts', 'state' => in_array($vm['status']['state'], ['good', 'empty'], true) ? 'ok' : 'warn', 'href' => '#sec-overview'],
         ['label' => 'Routines', 'value' => $known ? round(100 * count($onTrack) / count($known)) . '%' : '–',
-            'sub' => $overdue ? $overdue . ' overdue' : 'on track', 'state' => $overdue ? 'bad' : 'ok', 'href' => '#sec-routines'],
+            'sub' => $overdue ? $overdue . ' overdue' : ($known ? 'on track' : 'none known yet'), 'state' => $overdue ? 'bad' : 'ok', 'href' => '#sec-routines'],
         ['label' => 'Weight', 'value' => $vm['pet']['weight_kg'] !== null ? rrp_fmt_weight((float) $vm['pet']['weight_kg']) : '–',
             'sub' => $wTrend === null ? 'no trend yet' : ($wTrend > 0 ? '+' : '') . rrp_units_num(rrp_weight_show((float) $wTrend)) . ' ' . rrp_units()['weight'], 'href' => '#sec-profile'],
         ['label' => 'Treatments', 'value' => (string) count($activeT), 'sub' => 'active', 'state' => $activeT ? 'warn' : 'ok', 'href' => '#sec-treatment'],
@@ -221,5 +231,5 @@ function rrp_vm_health_top(array $owner, array $pet, array $vm): array
         $sections['sec-treatment'] = 'Treatment';
     }
     $sections += ['sec-labs' => 'Labs', 'sec-food' => 'Food', 'sec-routines' => 'Routines', 'sec-activity' => 'Activity', 'sec-spending' => 'Spending'];
-    return ['kpis' => $kpis, 'sections' => $sections, 'walk' => $walk, 'spend' => $spend, 'money' => $money];
+    return ['kpis' => $kpis, 'empty' => $vm['status']['state'] === 'empty', 'sections' => $sections, 'walk' => $walk, 'spend' => $spend, 'money' => $money];
 }

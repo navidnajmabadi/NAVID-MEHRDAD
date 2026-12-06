@@ -131,6 +131,7 @@ function rrp_quick_log(array $owner, array $pet, string $what, array $in = []): 
                 return ['ok' => false, 'error' => 'Could not save that.'];
             }
             rrp_weight_log((int) $pet['id'], $kg, 'button');
+            rrp_sipo_save_fact((int) $owner['id'], (int) $pet['id'], 'weight_' . gmdate('Y_m_d'), round($kg, 2) . ' kg', 'health');
             return ['ok' => true, 'msg' => 'Weight saved: ' . rrp_fmt_weight($kg, $owner) . '.'];
     }
     return ['ok' => false, 'error' => 'Unknown log.'];

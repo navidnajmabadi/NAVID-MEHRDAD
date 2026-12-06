@@ -69,6 +69,11 @@ rrp_app_start(['nav' => 'settings']);
   <?php endif; ?>
 
   <dl class="kv">
+    <?php $ageLabel = rrp_vm_age_label($pet); ?>
+    <dt>Age</dt>
+    <dd><?= rrp_h($ageLabel ?? 'Not recorded yet') ?></dd>
+    <dt>Weight</dt>
+    <dd class="data"><?= !empty($pet['weight_kg']) ? rrp_h(rrp_fmt_weight((float) $pet['weight_kg'])) : 'Not recorded yet' ?></dd>
     <dt>Vaccines</dt>
     <dd><?= rrp_h($pet['medical_vaccines'] ?: '—') ?></dd>
     <dt>Next due</dt>
