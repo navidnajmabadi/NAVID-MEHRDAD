@@ -41,7 +41,7 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 | Routines | Closed-by-default list with one line of help, due dates, done/snooze; daily routines show under "Every day" | `routines.php`, `lib/routines.php`, `lib/care/routines.php` |
 | Labs and documents | Read from photo or PDF, values saved with flags, same report counted once | `lib/care/labs.php`, `lib/care/uploads.php` |
 | Food | Calories estimate, food label reading, meal times, supply running low | `lib/care/food.php`, `lib/food_photo.php` |
-| Today (home) | Today's plan (meals, medicine doses, due reminders, walk goal), quick log (Fed, Water with ml, Pee, Poop, Meds given, Weighed), calorie target or a weight prompt | `dashboard.php`, `lib/care/learn.php` (`rrp_quick_log`) |
+| Today (home) | Today's plan (meals, medicine doses, due reminders, walk goal), quick log (Fed, Water with ml, Pee, Poop, Meds given, Weighed); tap a logged chip to change its count with − and + (back to 0), calorie target or a weight prompt | `dashboard.php`, `lib/care/learn.php` (`rrp_quick_log`) |
 | Daily life | Walk tracker with GPS map (Leaflet), manual walks, bathroom log, wellness check-ins, patterns and warnings | `daily.php`, `walk.php`, `lib/care/daily.php`, `lib/wellness.php` | Daily starts with "Today so far" (food, water, medicine, walk, weight).
 | Weight | Dated weights, trend in dashboard, weekly email and a "weight changed" alert | `lib/report.php`, `lib/care/watch.php` |
 | Expenses | Per pet and per month, categories, usual vs this month | `finance.php`, `lib/finance.php` |
