@@ -7,7 +7,19 @@ struct ChatMessage: Identifiable, Equatable {
     let fromMe: Bool
     let body: String
     let choices: [String]
+    var links: [ChatLink] = []
 }
+
+/// A button SIPO shows under a reply ("Open Lost mode", "Add a photo of Maloos").
+struct ChatLink: Identifiable, Equatable {
+    var id: String { url }
+    let url: String
+    let label: String
+    let external: Bool
+}
+
+/// A page of our own site opened from a chat button.
+struct ChatPage: Identifiable { let id = UUID(); let path: String }
 
 /// SIPO chat, native: the same server chat as the website (same memory, same pet), shown in a native screen.
 struct ChatView: View {
@@ -20,6 +32,8 @@ struct ChatView: View {
     @State private var note = ""
     @State private var picked: PhotosPickerItem?
     @State private var loaded = false
+    @State private var page: ChatPage?
+    @Environment(\.openURL) private var openURL
     private let poll = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -51,6 +65,13 @@ struct ChatView: View {
             await greet()
         }
         .onReceive(poll) { _ in Task { await refresh() } }
+        .sheet(item: $page, onDismiss: { Task { await refresh() } }) { p in
+            NavigationStack {
+                WebScreen(path: p.path, title: "")
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { page = nil } } }
+            }
+            .environmentObject(api)
+        }
         .onChange(of: picked) { _, item in
             guard let item else { return }
             Task { await upload(item) }
@@ -65,6 +86,18 @@ struct ChatView: View {
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(m.fromMe ? Color.clear : Theme.line))
                 .foregroundStyle(m.fromMe ? Color.white : Theme.text)
                 .frame(maxWidth: 300, alignment: m.fromMe ? .trailing : .leading)
+            if !m.fromMe, !m.links.isEmpty {
+                ForEach(m.links) { l in
+                    Button { open(l) } label: {
+                        Label(l.label, systemImage: l.external ? "arrow.up.right.square" : "arrow.right.circle.fill")
+                            .font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .frame(minHeight: 44)
+                            .background(Theme.blue, in: Capsule())
+                            .foregroundStyle(.white)
+                    }
+                }
+            }
             if !m.fromMe, m.id == messages.last?.id, !m.choices.isEmpty {
                 FlowButtons(items: m.choices) { c in Task { await send(c) } }
             }
@@ -132,7 +165,11 @@ struct ChatView: View {
         list.compactMap { m in
             guard let id = m["id"] as? Int, let body = m["body"] as? String else { return nil }
             let choices = (m["choices"] as? [String]) ?? ((m["choices"] as? [[String: Any]])?.compactMap { $0["label"] as? String ?? $0["text"] as? String }) ?? []
-            return ChatMessage(id: id, fromMe: (m["role"] as? String) == "user", body: body, choices: choices)
+            let links = ((m["links"] as? [[String: Any]]) ?? []).compactMap { l -> ChatLink? in
+                guard let u = l["url"] as? String, let t = l["label"] as? String else { return nil }
+                return ChatLink(url: u, label: t, external: l["external"] as? Bool ?? false)
+            }
+            return ChatMessage(id: id, fromMe: (m["role"] as? String) == "user", body: body, choices: choices, links: links)
         }
     }
 
@@ -175,6 +212,14 @@ struct ChatView: View {
             }
             await load()
         } catch { note = "No connection. Please try again." }
+    }
+
+    private func open(_ l: ChatLink) {
+        if l.external || l.url.hasPrefix("http") {
+            if let u = URL(string: l.url) { openURL(u) }
+        } else {
+            page = ChatPage(path: l.url)
+        }
     }
 
     private func upload(_ item: PhotosPickerItem) async {

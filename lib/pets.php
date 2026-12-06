@@ -349,3 +349,25 @@ function rrp_parse_pet_input(array $data): array
         ],
     ];
 }
+
+/**
+ * The age the pet turns today in the owner's time zone, or null when today is not its birthday.
+ * A Feb 29 birthday is celebrated on Feb 28 in other years. 0 means a birthday with no known year count yet.
+ */
+function rrp_pet_birthday_today(array $owner, array $pet): ?int
+{
+    $b = (string) ($pet['birth_date'] ?? '');
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $b, $m)) {
+        return null;
+    }
+    $today = rrp_sipo_local_now($owner);
+    [$y, $mo, $d] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+    if ($mo === 2 && $d === 29 && !$today->format('L')) {
+        $d = 28;
+    }
+    if ((int) $today->format('n') !== $mo || (int) $today->format('j') !== $d) {
+        return null;
+    }
+    $age = (int) $today->format('Y') - $y;
+    return $age >= 0 && $age < 40 ? $age : null;
+}

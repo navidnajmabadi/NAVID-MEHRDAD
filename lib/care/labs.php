@@ -423,6 +423,82 @@ function rrp_labs_manual_add(array $owner, array $pet, string $kind, string $dat
     return !empty($save['ok']) ? ['ok' => true, 'saved' => count($results)] : $save;
 }
 
+/**
+ * SIPO lab_edit: add, correct or delete one lab value, or delete a whole test, from what the owner said.
+ * @param array{action?:string, indicator?:string, value?:string, unit?:string, range?:string, test_date?:string, kind?:string} $a
+ */
+function rrp_labs_edit(array $owner, array $pet, array $a): array
+{
+    $petId = (int) $pet['id'];
+    $action = (string) ($a['action'] ?? '');
+    $label = trim((string) ($a['indicator'] ?? ''));
+    $date = trim((string) ($a['test_date'] ?? ''));
+    if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return ['ok' => false, 'error' => 'Use YYYY-MM-DD for the test date.'];
+    }
+
+    if ($action === 'add') {
+        $kind = in_array($a['kind'] ?? '', ['blood', 'urine', 'stool'], true) ? (string) $a['kind'] : 'blood';
+        return rrp_labs_manual_add($owner, $pet, $kind, $date !== '' ? $date : rrp_sipo_local_now($owner)->format('Y-m-d'),
+            [['label' => $label, 'value' => (string) ($a['value'] ?? ''), 'unit' => (string) ($a['unit'] ?? ''), 'range' => (string) ($a['range'] ?? '')]]);
+    }
+
+    if ($action === 'delete_test') {
+        if ($date === '') {
+            return ['ok' => false, 'error' => 'Which test? Give its date.', 'tests' => array_map(static fn($e) => $e['examined_on'] . ' ' . $e['title'], rrp_labs_exam_list($petId, 8))];
+        }
+        $st = rrp_db()->prepare('SELECT id FROM health_examinations WHERE pet_id = ? AND examined_on = ? ORDER BY id DESC');
+        $st->execute([$petId, $date]);
+        $ids = $st->fetchAll(PDO::FETCH_COLUMN);
+        if (!$ids) {
+            return ['ok' => false, 'error' => 'No test on that date.'];
+        }
+        foreach ($ids as $id) {
+            rrp_labs_exam_delete($petId, (int) $id);
+        }
+        return ['ok' => true, 'deleted_tests' => count($ids)];
+    }
+
+    if (!in_array($action, ['correct', 'delete'], true)) {
+        return ['ok' => false, 'error' => 'action must be add, correct, delete or delete_test.'];
+    }
+    if ($label === '') {
+        return ['ok' => false, 'error' => 'Which indicator (for example ALT or Creatinine)?'];
+    }
+    $key = rrp_lab_key($label);
+    $sql = 'SELECT r.id, r.analyte_label, r.unit, r.ref_low, r.ref_high, e.examined_on FROM health_lab_results r
+            JOIN health_examinations e ON e.id = r.examination_id
+            WHERE e.pet_id = ? AND (r.analyte_key = ? OR LOWER(r.analyte_label) = ?)' . ($date !== '' ? ' AND e.examined_on = ?' : '')
+        . ' ORDER BY e.examined_on DESC, r.id DESC LIMIT 1';
+    $st = rrp_db()->prepare($sql);
+    $st->execute(array_merge([$petId, $key, mb_strtolower($label)], $date !== '' ? [$date] : []));
+    $row = $st->fetch();
+    if (!$row) {
+        return ['ok' => false, 'error' => 'No saved ' . $label . ' result' . ($date !== '' ? ' on ' . $date : '') . '. Use action add to add it.'];
+    }
+
+    if ($action === 'delete') {
+        rrp_db()->prepare('DELETE FROM health_lab_results WHERE id = ?')->execute([(int) $row['id']]);
+        return ['ok' => true, 'deleted' => $row['analyte_label'], 'test_date' => $row['examined_on']];
+    }
+
+    $raw = str_replace(',', '.', trim(rrp_digits_en((string) ($a['value'] ?? ''))));
+    if ($raw === '') {
+        return ['ok' => false, 'error' => 'What is the right value?'];
+    }
+    $lo = $row['ref_low'] !== null ? (float) $row['ref_low'] : null;
+    $hi = $row['ref_high'] !== null ? (float) $row['ref_high'] : null;
+    if (trim((string) ($a['range'] ?? '')) !== '') {
+        [$lo, $hi] = rrp_lab_parse_range((string) $a['range']);
+    }
+    $unit = trim((string) ($a['unit'] ?? '')) !== '' ? mb_substr(trim((string) $a['unit']), 0, 40) : $row['unit'];
+    $num = is_numeric($raw) ? (float) $raw : null;
+    rrp_db()->prepare('UPDATE health_lab_results SET value_num = ?, value_text = ?, unit = ?, ref_low = ?, ref_high = ?, flag = ? WHERE id = ?')
+        ->execute([$num, $num === null ? mb_substr($raw, 0, 120) : null, $unit, $lo, $hi, rrp_lab_flag($num, $lo, $hi), (int) $row['id']]);
+    return ['ok' => true, 'corrected' => $row['analyte_label'], 'value' => $raw, 'unit' => $unit, 'test_date' => $row['examined_on'],
+        'flag' => rrp_lab_flag($num, $lo, $hi)];
+}
+
 /** Saved tests for the manual list, newest first. */
 function rrp_labs_exam_list(int $petId, int $limit = 30): array
 {

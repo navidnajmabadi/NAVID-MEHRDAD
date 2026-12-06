@@ -163,6 +163,15 @@ if ($active) {
 $dayLabel = rrp_sipo_local_now($owner)->format('l, M j');
 $noWeight = $active && empty($active['weight_kg']);
 $csrf = rrp_csrf_token();
+// Birthday party on Home: the active pet first, else any of the owner's pets born on this day.
+$bday = null;
+foreach ($active ? array_merge([$active], $pets) : $pets as $bp) {
+    $turns = rrp_pet_birthday_today($owner, $bp);
+    if ($turns !== null) {
+        $bday = ['id' => (int) $bp['id'], 'name' => (string) $bp['name'], 'turns' => $turns, 'photo' => (string) ($bp['image_path'] ?? '')];
+        break;
+    }
+}
 
 
 rrp_layout_head('Today — SIPAW', [
@@ -172,6 +181,34 @@ rrp_layout_head('Today — SIPAW', [
 rrp_app_start(['nav' => 'settings']);
 ?>
 <div class="topbar home2-top"><span></span><span></span><?php rrp_coin_badge($owner); ?></div>
+<?php if ($bday): ?>
+<div class="bday" id="bday" role="dialog" aria-modal="true" aria-labelledby="bdayTitle" hidden data-key="bday-<?= (int) $bday['id'] ?>-<?= rrp_h(rrp_sipo_local_now($owner)->format('Y-m-d')) ?>">
+  <div class="bday-sky" aria-hidden="true">
+    <?php foreach (['🎈', '🎈', '🎉', '🎈', '🎊', '🎈', '💙', '🎈', '🎉', '🎈', '🧡', '🎈'] as $i => $e): ?>
+      <span style="--x:<?= (5 + $i * 8) % 96 ?>%;--d:<?= 5 + ($i % 4) ?>s;--w:<?= ($i * 0.45) ?>s;--s:<?= 1 + ($i % 3) * 0.35 ?>"><?= $e ?></span>
+    <?php endforeach; ?>
+  </div>
+  <div class="bday-card">
+    <?php if ($bday['photo'] !== ''): ?><img class="bday-photo" src="<?= rrp_h($bday['photo']) ?>" alt="" /><?php else: ?><div class="bday-cake" aria-hidden="true">🎂</div><?php endif; ?>
+    <p class="bday-emoji" aria-hidden="true">🎈 🎂 🎁 🎉</p>
+    <h2 id="bdayTitle">Happy birthday, <?= rrp_h($bday['name']) ?>!</h2>
+    <p><?= $bday['turns'] > 0 ? rrp_h($bday['name']) . ' turns ' . (int) $bday['turns'] . ' today 🐾' : 'Today is ' . rrp_h($bday['name']) . '’s special day 🐾' ?></p>
+    <button type="button" class="ui-btn block" data-bday-close>Thank you, SIPO 💙</button>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('bday'), key = el.getAttribute('data-key'), seen = false;
+  try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+  if (seen && !/[?&]birthday=1/.test(location.search)) return;
+  document.body.appendChild(el); // above the Ask SIPO button and the page's own layers
+  el.hidden = false;
+  function close() { el.classList.add('is-out'); setTimeout(function () { el.hidden = true; }, 300); try { localStorage.setItem(key, '1'); } catch (e) {} }
+  el.querySelector('[data-bday-close]').addEventListener('click', close);
+  el.addEventListener('click', function (e) { if (e.target === el) close(); });
+})();
+</script>
+<?php endif; ?>
 
 <div class="pad stack home2 page-has-fab">
   <?php rrp_render_flash(); ?>

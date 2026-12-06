@@ -79,6 +79,7 @@ reply out (text, buttons, links, mascot mood)
 Key ideas:
 - **One thread per pet** (`chat_threads`, `chat_messages`); facts in `sipo_memory`; long chats are summarised so tokens stay flat.
 - **Tools** are real PHP functions; SIPO may only claim an action if the tool ran (a guard rewrites false "Done").
+- **Editing anything**: besides `update_pet_profile`, `routine_stop` (`rrp_care_stop`: dismisses open reminders and saves `interval_<key>` = stopped, or turns off a custom routine), `lab_edit` (`rrp_labs_edit` in `lib/care/labs.php`) and `pet_photo` (adds a link button to `dashboard.php?pet=N&photo=1`). The router offers them for stop/cancel, lab/blood words and photo words.
 - **Router** (`lib/sipo/router.php`) offers only the tools and prompt sections a message needs; this cut the per-call prompt from about 11,200 to 6,400 to 8,200 tokens (estimated).
 - **Proactive messages** (`lib/sipo/nudges.php`): cron picks owners at their usual hours (quiet 21:00 to 09:00), takes a **database lock per owner** so overlapping cron runs cannot double-send.
 - **Today block**: `rrp_sipo_today_block` puts the live Today page (plan and what was logged) into every prompt, with the rule to answer from it.

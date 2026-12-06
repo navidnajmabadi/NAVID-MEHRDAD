@@ -317,3 +317,29 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .side-trial i{display:block;height:7px;margin-top:9px;border-radius:99px;background:#FFE3C6;overflow:hidden}
 .side-trial i span{display:block;height:100%;background:var(--ui-orange,#F2873A);border-radius:inherit}
 .side-trial.is-ended{background:#FDECEC;border-color:#F3B7B7}
+
+/* Pet birthday party on Home (dashboard.php): balloons rise behind a greeting card. */
+.bday { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, #FFF6EC 78%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  animation: bday-in .35s ease-out both; }
+.bday[hidden] { display: none; }
+.bday.is-out { opacity: 0; transition: opacity .3s ease; }
+.bday-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bday-sky span { position: absolute; left: var(--x); bottom: -60px; font-size: calc(34px * var(--s)); line-height: 1;
+  animation: bday-rise var(--d) ease-in var(--w) infinite; }
+.bday-card { position: relative; width: min(340px, 100%); text-align: center; background: #fff; border-radius: 28px;
+  padding: 26px 22px 22px; box-shadow: 0 18px 50px rgba(60, 35, 10, .18); animation: bday-pop .5s cubic-bezier(.2, 1.4, .4, 1) both .1s; }
+.bday-card h2 { font-size: 26px; line-height: 1.15; margin: 6px 0 6px; color: #2E2016; }
+.bday-card p { margin: 0 0 16px; font-weight: 500; color: #6B5442; }
+.bday-card .bday-emoji { font-size: 30px; margin: 4px 0 2px; letter-spacing: 4px; color: inherit; }
+.bday-photo { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 5px solid #FFD9B0; }
+.bday-cake { font-size: 76px; line-height: 1; }
+.bday-card .ui-btn { min-height: 48px; }
+@keyframes bday-rise { 0% { transform: translateY(0) rotate(-6deg); opacity: 0; } 10% { opacity: 1; }
+  50% { transform: translateY(-55vh) rotate(6deg); } 100% { transform: translateY(-115vh) rotate(-4deg); opacity: .9; } }
+@keyframes bday-pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bday-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .bday-sky span { animation: none; bottom: auto; top: calc(var(--x) * .8); }
+  .bday-card, .bday { animation: none; }
+}
