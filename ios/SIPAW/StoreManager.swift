@@ -26,13 +26,50 @@ final class StoreManager: ObservableObject {
         Task { await loadProduct(); await syncEntitlements() }
     }
 
+    /// Loads Plus from the App Store, with one quiet retry. When it still fails the person gets a message that
+    /// matches the cause, and the real reason goes to Admin → Errors (once per launch) so we can fix it.
     func loadProduct() async {
-        do {
-            product = try await Product.products(for: [Config.plusProductID]).first
-            if product == nil { say("The subscription is not available yet. Please try again later.", bad: true) }
-        } catch {
-            say("Could not reach the App Store. Check your connection.", bad: true)
+        var lastError: Error?
+        for attempt in 0..<2 {
+            if attempt > 0 { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+            do {
+                if let p = try await Product.products(for: [Config.plusProductID]).first {
+                    product = p
+                    if failed { say("", bad: false) }
+                    return
+                }
+                lastError = nil
+            } catch {
+                lastError = error
+            }
         }
+        if let error = lastError, Self.isNetwork(error) {
+            say("Could not reach the App Store. Check your connection and try again.", bad: true)
+        } else {
+            say("SIPAW Plus is not available in the App Store right now. Please try again later.", bad: true)
+        }
+        await report(lastError.map { "StoreKit error: \(String(describing: $0))" }
+                     ?? "StoreKit returned no product for \(Config.plusProductID) (check the Paid Apps agreement and the subscription status in App Store Connect)")
+    }
+
+    private static func isNetwork(_ error: Error) -> Bool {
+        if error is URLError { return true }
+        if let e = error as? StoreKitError, case .networkError = e { return true }
+        return false
+    }
+
+    private var reported = false
+
+    /// Sends the reason to the server's error list (Admin → Errors), at most once per launch.
+    private func report(_ text: String) async {
+        guard !reported, let api, api.loggedIn else { return }
+        reported = true
+        #if targetEnvironment(simulator)
+        return   // the simulator has no App Store products; nothing to fix there
+        #else
+        _ = try? await api.request("api/client-error.php", method: "POST",
+                                   body: ["kind": "js", "message": "iPhone app: " + text, "page": "/app/plus", "source": "StoreManager.swift"])
+        #endif
     }
 
     func buy() async {
@@ -69,7 +106,8 @@ final class StoreManager: ObservableObject {
             await syncEntitlements()
             if message.isEmpty { say("Nothing to restore on this Apple ID.", bad: false) }
         } catch {
-            say("Could not restore. Check your connection.", bad: true)
+            say(Self.isNetwork(error) ? "Could not restore. Check your connection." : "Could not restore right now. Please try again later.", bad: true)
+            await report("Restore failed: \(String(describing: error))")
         }
     }
 

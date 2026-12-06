@@ -11,3 +11,9 @@
 Extras: the app re-reads the trial state whenever it comes to the front, and its web cookies are cleared on every logout so the next person on the phone starts clean.
 
 Not tested: a real iPhone, real App Store purchase (the simulator has no store products).
+
+## Follow-up: "Could not reach the App Store" on the Plus screen
+
+| # | Request | Status | Notes |
+|---|---|---|---|
+| 6 | Plus screen says "Could not reach the App Store. Check your connection." | Check live | Not a connection problem: Apple returns no subscription until App Store Connect is set up (Paid Apps agreement Active; `com.nakilab.sipaw.plus.monthly` at least Ready to Submit). App now retries once, says "SIPAW Plus is not available in the App Store right now" unless it really is a network error, and sends the real reason to Admin → Errors (once per launch, not from the simulator). Build 14. Needs a look on a real iPhone |
