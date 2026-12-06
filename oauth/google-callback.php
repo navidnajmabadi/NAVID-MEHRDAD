@@ -7,6 +7,9 @@ require_once dirname(__DIR__) . '/lib/layout.php';
 if (!rrp_google_configured()) {
     rrp_redirect('/login.php');
 }
+// Open the session before reading it: without this the "came from the iPhone app" flag always read empty, so the app's
+// browser sheet was signed in to the website and never handed the app its code.
+rrp_start_session();
 if (!empty($_GET['error']) && !empty($_SESSION['google_sso_app'])) {
     unset($_SESSION['google_sso_app']);
     header('Location: sipaw://auth?error=' . rawurlencode('Google sign-in was cancelled.'), true, 302);
