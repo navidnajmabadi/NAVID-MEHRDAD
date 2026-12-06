@@ -20,7 +20,7 @@ rrp_json([
     'apple_account_token' => rrp_apple_account_token((int) $owner['id']), // appAccountToken for In-App Purchase
     'plan_expires_at' => $owner['plan_expires_at'] ?? null,
     'paid_plus' => ($owner['plan'] ?? '') === 'plus' && !empty($owner['plan_expires_at']) && strtotime((string) $owner['plan_expires_at'] . ' UTC') > time(),
-    'access' => (function () use ($owner) { $a = rrp_access($owner); return ['state' => $a['state'], 'days_left' => $a['days_left']]; })(),
+    'access' => (function () use ($owner) { $a = rrp_access($owner); return ['state' => $a['state'], 'days_left' => $a['days_left'], 'trial_days' => rrp_trial_days_default()]; })(),
     'onboarded' => !array_key_exists('onboarded_at', $owner) || !empty($owner['onboarded_at']),   // false: the app shows the welcome steps first
     'owner' => [
         'id' => (int) $owner['id'],

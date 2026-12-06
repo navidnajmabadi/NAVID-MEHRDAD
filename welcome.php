@@ -36,7 +36,7 @@ rrp_layout_head('Welcome to SIPAW', [
 rrp_app_start(['nav' => false]);
 ?>
 <main class="wel" id="wel">
-  <div class="wel-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <div class="wel-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
 
   <form method="post" class="wel-form" id="welForm" novalidate>
     <input type="hidden" name="csrf" value="<?= rrp_h(rrp_csrf_token()) ?>" />
@@ -64,7 +64,21 @@ rrp_app_start(['nav' => false]);
       <button class="btn primary" type="button" data-next>Continue</button>
     </section>
 
+    <?php
+    $trialAcc = rrp_access($owner);
+    $trialDays = $trialAcc['state'] === 'trial' && $trialAcc['days_left'] !== null ? (int) $trialAcc['days_left'] : rrp_trial_days_default();
+    ?>
     <section class="wel-step" data-step="3">
+      <img class="wel-sipo sm" src="<?= rrp_h(rrp_asset('assets/mascot/v2/fullbody-s.webp')) ?>" alt="" width="150" height="200" />
+      <div class="wel-bubble">
+        <h1><?= $trialDays ?> days free, everything on 🎁</h1>
+        <p>Try all of SIPAW with your pet: SIPO, health, routines, reminders and Lost mode. No card needed now.</p>
+        <p>After <?= $trialDays === 1 ? '1 day' : $trialDays . ' days' ?>, SIPAW Plus keeps everything going. The menu shows how many days are left, and Lost mode always stays free.</p>
+      </div>
+      <button class="btn primary" type="button" data-next>Sounds good</button>
+    </section>
+
+    <section class="wel-step" data-step="4">
       <img class="wel-sipo sm" src="<?= rrp_h(rrp_asset('assets/mascot/v2/fullbody-s.webp')) ?>" alt="" width="150" height="200" />
       <div class="wel-bubble">
         <h1>Where are you?</h1>

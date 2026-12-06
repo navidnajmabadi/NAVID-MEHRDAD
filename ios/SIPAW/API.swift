@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 import SwiftUI
 
 /// Where the app talks to. Debug builds use a local test server; release builds use the live site.
@@ -29,6 +30,7 @@ final class API: ObservableObject {
     @Published var paidPlus = false
     @Published var accessState = ""
     @Published var trialDaysLeft: Int?
+    @Published var trialDays = 7
     @Published var planExpires: String?
     @Published var accountToken = ""
     /// False for a brand-new account: the app shows the welcome steps (welcome.php) before anything else.
@@ -108,7 +110,7 @@ final class API: ObservableObject {
         accountToken = r.json["apple_account_token"] as? String ?? ""
         planExpires = r.json["plan_expires_at"] as? String
         paidPlus = r.json["paid_plus"] as? Bool ?? false
-        if let a = r.json["access"] as? [String: Any] { accessState = a["state"] as? String ?? ""; trialDaysLeft = a["days_left"] as? Int }
+        if let a = r.json["access"] as? [String: Any] { accessState = a["state"] as? String ?? ""; trialDaysLeft = a["days_left"] as? Int; trialDays = a["trial_days"] as? Int ?? 7 }
         if let o = r.json["owner"] as? [String: Any] {
             plan = o["plan"] as? String ?? "free"
             name = (o["name"] as? String) ?? ""
@@ -172,6 +174,8 @@ final class API: ObservableObject {
         req.httpBody = "csrf=\(csrf.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")".data(using: .utf8)
         _ = try? await session.data(for: req)
         HTTPCookieStorage.shared.cookies?.forEach { HTTPCookieStorage.shared.deleteCookie($0) }
+        // The web pages keep their own cookies: clear them too, so no page stays signed in after Log out.
+        await WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeCookies], modifiedSince: .distantPast)
         onboarded = true; csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
         loggedIn = false
     }
