@@ -36,11 +36,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'quick') {
             // Quick logs on Today: Fed, Water (amount), Pee, Poop, Meds given, Weighed.
             $qp = rrp_pet_by_id((int) ($_POST['pet_id'] ?? 0), (int) $owner['id']);
+            $what = (string) ($_POST['what'] ?? '');
+            if ($qp && !empty($_POST['undo'])) {
+                // "−" on a quick-log chip: take back today's latest one; the editor stays open after the reload.
+                rrp_quick_undo($owner, $qp, $what);
+                rrp_redirect('dashboard.php?pet=' . (int) $qp['id'] . '#q-' . preg_replace('/[^a-z]/', '', $what));
+            }
             if ($qp) {
                 $r = rrp_quick_log($owner, $qp, (string) ($_POST['what'] ?? ''), ['ml' => ($_POST['ml_other'] ?? '') !== '' ? $_POST['ml_other'] : ($_POST['ml'] ?? null), 'weight' => $_POST['weight'] ?? null]);
                 rrp_flash_set(!empty($r['ok']) ? 'ok' : 'error', !empty($r['ok']) ? (string) $r['msg'] : (string) ($r['error'] ?? 'Could not save that.'));
             }
-            rrp_redirect('dashboard.php?pet=' . (int) ($_POST['pet_id'] ?? 0));
+            rrp_redirect('dashboard.php?pet=' . (int) ($_POST['pet_id'] ?? 0) . (!empty($_POST['stay']) && in_array($what, ['fed', 'pee', 'poop', 'meds'], true) ? '#q-' . $what : ''));
         }
         if ($action === 'lost_trigger') {
             $result = rrp_trigger_lost((int) $owner['id'], (int) ($_POST['pet_id'] ?? 0));
@@ -243,10 +249,8 @@ rrp_app_start(['nav' => 'settings']);
     $qt = rrp_quick_today($owner, $active);
     $wUnit = rrp_units($owner)['weight'];
     $hidden = '<input type="hidden" name="csrf" value="' . rrp_h($csrf) . '" /><input type="hidden" name="action" value="quick" /><input type="hidden" name="pet_id" value="' . (int) $activeId . '" />';
-    $chip = static function (string $what, string $icon, string $label, int $n) use ($hidden): string {
-        return '<form method="post">' . $hidden . '<input type="hidden" name="what" value="' . $what . '" />'
-            . '<button type="submit" class="ui-chip' . ($n ? ' is-done' : '') . '">' . rrp_ui_icon($icon, $n ? 'blue' : 'ink', 20) . rrp_h($label) . ($n ? ' ×' . $n : '') . '</button></form>';
-    };
+    $chip = static fn(string $what, string $icon, string $label, int $n): string
+        => rrp_ui_quick_chip($hidden . '<input type="hidden" name="what" value="' . $what . '" />', $what, $icon, $label, $n);
     ?>
     <section class="ui-card quick-log" aria-labelledby="quickTitle">
       <h2 id="quickTitle">Quick log</h2>

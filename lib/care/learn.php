@@ -151,6 +151,44 @@ function rrp_daily_extra_log(array $pet, string $kind, DateTimeZone $tz): array
     return ['ok' => true];
 }
 
+/**
+ * Remove today's newest quick log of one kind (the "−" on a quick-log chip), so a count can go back to 0.
+ * Kinds: water, teeth, meds (daily checks), pee, poop (bathroom log), fed (feeding log).
+ */
+function rrp_quick_undo(array $owner, array $pet, string $kind): bool
+{
+    $tables = [
+        'water' => ['pet_daily_checks', 'local_day', 'AND kind = ?'],
+        'teeth' => ['pet_daily_checks', 'local_day', 'AND kind = ?'],
+        'meds' => ['pet_daily_checks', 'local_day', 'AND kind = ?'],
+        'pee' => ['pet_bathroom_logs', 'local_day', 'AND kind = ?'],
+        'poop' => ['pet_bathroom_logs', 'local_day', 'AND kind = ?'],
+        'fed' => ['feeding_logs', 'fed_on', ''],
+    ];
+    if (!isset($tables[$kind])) {
+        return false;
+    }
+    [$table, $dayCol, $kindSql] = $tables[$kind];
+    $today = (new DateTimeImmutable('now', rrp_sipo_owner_tz($owner)))->format('Y-m-d');
+    $args = [(int) $pet['id'], $today];
+    if ($kindSql !== '') {
+        $args[] = $kind;
+    }
+    try {
+        $q = rrp_db()->prepare("SELECT id FROM $table WHERE pet_id = ? AND $dayCol = ? $kindSql ORDER BY id DESC LIMIT 1");
+        $q->execute($args);
+        $id = (int) $q->fetchColumn();
+        if ($id <= 0) {
+            return false;
+        }
+        rrp_db()->prepare("DELETE FROM $table WHERE id = ? AND pet_id = ?")->execute([$id, (int) $pet['id']]);
+    } catch (Throwable $e) {
+        error_log('rrp_quick_undo: ' . $e->getMessage());
+        return false;
+    }
+    return true;
+}
+
 function rrp_is_medicine_title(string $title): bool
 {
     return (bool) preg_match('/medic|pill|tablet|capsule|dose|drops|antibiotic|insulin|syrup/i', $title);

@@ -29,9 +29,14 @@ if ($pet && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csr
 
 if ($pet && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null) && ($_POST['act'] ?? '') === 'daily') {
     $kind = (string) ($_POST['kind'] ?? '');
+    if (!empty($_POST['undo'])) {
+        // "−" on a quick-log chip: take back today's latest one; the editor stays open after the reload.
+        rrp_quick_undo($owner, $pet, isset(RRP_DAILY_ITEMS[$kind]) ? $kind : '');
+        rrp_redirect('routines.php?pet=' . $petId . '#q-' . $kind);
+    }
     $r = rrp_daily_check_log($owner, $pet, $kind, null, 'button');
     rrp_flash_set(!empty($r['ok']) ? 'ok' : 'error', !empty($r['ok']) ? (RRP_DAILY_ITEMS[$kind][0] ?? '✓') . ' ' . (RRP_DAILY_ITEMS[$kind][1] ?? 'Done') . ' logged for ' . $pet['name'] : ($r['error'] ?? 'Could not save that.'));
-    rrp_redirect(($_POST['back'] ?? '') === 'dashboard.php' ? 'dashboard.php?pet=' . $petId : 'routines.php?pet=' . $petId);
+    rrp_redirect(($_POST['back'] ?? '') === 'dashboard.php' ? 'dashboard.php?pet=' . $petId : 'routines.php?pet=' . $petId . (!empty($_POST['stay']) && isset(RRP_DAILY_ITEMS[$kind]) ? '#q-' . $kind : ''));
 }
 
 if ($pet && $_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null)) {
@@ -190,8 +195,7 @@ rrp_app_start(['nav' => 'routines']);
     </div>
     <div class="ui-chips" aria-label="Quick log">
       <?php foreach ($dt as $kind => $d): ?>
-        <form method="post"><input type="hidden" name="csrf" value="<?= rrp_h($csrf) ?>" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="<?= rrp_h($kind) ?>" />
-          <button type="submit" class="ui-chip<?= $d['count'] ? ' is-done' : '' ?>"><?= rrp_ui_icon($ico[$kind] ?? 'paw', $d['count'] ? 'blue' : 'ink', 19) ?><?= rrp_h($d['label']) ?><?= $d['count'] ? ' ×' . (int) $d['count'] : '' ?></button></form>
+        <?= rrp_ui_quick_chip('<input type="hidden" name="csrf" value="' . rrp_h($csrf) . '" /><input type="hidden" name="act" value="daily" /><input type="hidden" name="kind" value="' . rrp_h($kind) . '" />', $kind, $ico[$kind] ?? 'paw', $d['label'], (int) $d['count']) ?>
       <?php endforeach; ?>
     </div>
 
