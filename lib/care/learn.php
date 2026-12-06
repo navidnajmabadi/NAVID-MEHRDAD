@@ -39,8 +39,8 @@ const RRP_REM_TOPICS = [
 
 // ---- logging -------------------------------------------------------------------------------
 
-/** Log water or teeth (pee and poop use the bathroom log). $at defaults to now. */
-function rrp_daily_check_log(array $owner, array $pet, string $kind, ?DateTimeImmutable $at = null, string $source = 'button'): array
+/** Log water or teeth (pee and poop use the bathroom log). $at defaults to now. Water may carry an amount in ml. */
+function rrp_daily_check_log(array $owner, array $pet, string $kind, ?DateTimeImmutable $at = null, string $source = 'button', ?int $amountMl = null): array
 {
     if (!isset(RRP_DAILY_ITEMS[$kind])) {
         return ['ok' => false, 'error' => 'Unknown check.'];
@@ -50,14 +50,146 @@ function rrp_daily_check_log(array $owner, array $pet, string $kind, ?DateTimeIm
     if ($kind === 'pee' || $kind === 'poop') {
         return rrp_bath_log($owner, $pet, $kind, null, null, $source === 'button' ? 'button' : 'chat', $at->format('H:i'));
     }
+    $amountMl = ($kind === 'water' && $amountMl !== null && $amountMl > 0) ? min($amountMl, 5000) : null;
     try {
-        rrp_db()->prepare('INSERT INTO pet_daily_checks (pet_id, kind, logged_at, local_day, source) VALUES (?, ?, ?, ?, ?)')
-            ->execute([(int) $pet['id'], $kind, $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'), $at->format('Y-m-d'), mb_substr($source, 0, 12)]);
+        $utc = $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        if ($amountMl !== null) {
+            rrp_db()->prepare('INSERT INTO pet_daily_checks (pet_id, kind, logged_at, local_day, source, amount_ml) VALUES (?, ?, ?, ?, ?, ?)')
+                ->execute([(int) $pet['id'], $kind, $utc, $at->format('Y-m-d'), mb_substr($source, 0, 12), $amountMl]);
+        } else {
+            rrp_db()->prepare('INSERT INTO pet_daily_checks (pet_id, kind, logged_at, local_day, source) VALUES (?, ?, ?, ?, ?)')
+                ->execute([(int) $pet['id'], $kind, $utc, $at->format('Y-m-d'), mb_substr($source, 0, 12)]);
+        }
     } catch (Throwable $e) {
         error_log('rrp_daily_check_log: ' . $e->getMessage());
         return ['ok' => false, 'error' => 'Could not save that.'];
     }
     return ['ok' => true];
+}
+
+/**
+ * Quick logs on Today: fed, water (with an amount), pee, poop, meds given, weighed.
+ * @param array{ml?:mixed, weight?:mixed} $in
+ * @return array{ok:bool, msg?:string, error?:string}
+ */
+function rrp_quick_log(array $owner, array $pet, string $what, array $in = []): array
+{
+    $name = (string) $pet['name'];
+    switch ($what) {
+        case 'pee':
+        case 'poop':
+            $r = rrp_daily_check_log($owner, $pet, $what, null, 'button');
+            return !empty($r['ok']) ? ['ok' => true, 'msg' => ucfirst($what) . ' logged for ' . $name . '.'] : $r;
+        case 'water':
+            $ml = is_numeric($in['ml'] ?? null) ? (int) round((float) $in['ml']) : 0;
+            if ($ml <= 0 || $ml > 5000) {
+                return ['ok' => false, 'error' => 'Choose how much water, in ml.'];
+            }
+            $r = rrp_daily_check_log($owner, $pet, 'water', null, 'button', $ml);
+            return !empty($r['ok']) ? ['ok' => true, 'msg' => $ml . ' ml water logged for ' . $name . '.'] : $r;
+        case 'fed':
+            $foods = rrp_foods_for_pet((int) $pet['id']);
+            try {
+                rrp_food_log_meal($owner, $pet, $foods ? ['food_id' => (int) $foods[0]['id']] : ['note' => 'Meal']);
+            } catch (Throwable $e) {
+                error_log('rrp_quick_log fed: ' . $e->getMessage());
+                return ['ok' => false, 'error' => 'Could not save that.'];
+            }
+            return ['ok' => true, 'msg' => 'Meal logged for ' . $name . '.'];
+        case 'meds':
+            // A medicine reminder due today is marked done; the dose itself is always recorded.
+            $tz = rrp_sipo_owner_tz($owner);
+            $today = (new DateTimeImmutable('now', $tz))->format('Y-m-d');
+            $closed = '';
+            foreach (rrp_care_open_reminders((int) $pet['id'], 20) as $r) {
+                $day = (new DateTimeImmutable((string) $r['due_at'], new DateTimeZone('UTC')))->setTimezone($tz)->format('Y-m-d');
+                if ($day <= $today && rrp_is_medicine_title((string) $r['title'])) {
+                    try {
+                        rrp_care_reminder_outcome($owner, $pet, (int) $r['id'], 'done');
+                        $closed = (string) $r['title'];
+                    } catch (Throwable $e) {
+                        error_log('rrp_quick_log meds: ' . $e->getMessage());
+                    }
+                    break;
+                }
+            }
+            $r = rrp_daily_extra_log($pet, 'meds', $tz);
+            if (empty($r['ok'])) {
+                return $r;
+            }
+            return ['ok' => true, 'msg' => $closed !== '' ? $closed . ' marked done.' : 'Medicine given, logged for ' . $name . '.'];
+        case 'weight':
+            $v = str_replace(',', '.', trim((string) ($in['weight'] ?? '')));
+            $kg = is_numeric($v) ? rrp_weight_to_kg((float) $v, $owner) : 0.0;
+            if ($kg <= 0.05 || $kg >= 200) {
+                return ['ok' => false, 'error' => 'Enter ' . $name . '’s weight as a number.'];
+            }
+            try {
+                rrp_db()->prepare('UPDATE pets SET weight_kg = ? WHERE id = ? AND owner_id = ?')->execute([round($kg, 2), (int) $pet['id'], (int) $owner['id']]);
+            } catch (Throwable $e) {
+                error_log('rrp_quick_log weight: ' . $e->getMessage());
+                return ['ok' => false, 'error' => 'Could not save that.'];
+            }
+            rrp_weight_log((int) $pet['id'], $kg, 'button');
+            return ['ok' => true, 'msg' => 'Weight saved: ' . rrp_fmt_weight($kg, $owner) . '.'];
+    }
+    return ['ok' => false, 'error' => 'Unknown log.'];
+}
+
+/** A daily check that is not one of SIPO's learned habits (RRP_DAILY_ITEMS), e.g. "meds" given. */
+function rrp_daily_extra_log(array $pet, string $kind, DateTimeZone $tz): array
+{
+    $at = new DateTimeImmutable('now', $tz);
+    try {
+        rrp_db()->prepare('INSERT INTO pet_daily_checks (pet_id, kind, logged_at, local_day, source) VALUES (?, ?, UTC_TIMESTAMP(), ?, ?)')
+            ->execute([(int) $pet['id'], $kind, $at->format('Y-m-d'), 'button']);
+    } catch (Throwable $e) {
+        error_log('rrp_daily_extra_log: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Could not save that.'];
+    }
+    return ['ok' => true];
+}
+
+function rrp_is_medicine_title(string $title): bool
+{
+    return (bool) preg_match('/medic|pill|tablet|capsule|dose|drops|antibiotic|insulin|syrup/i', $title);
+}
+
+/**
+ * What was logged today, for the Today quick-log row.
+ * @return array{fed:int, water_ml:int, water:int, pee:int, poop:int, meds:int, weighed:bool}
+ */
+function rrp_quick_today(array $owner, array $pet): array
+{
+    $tz = rrp_sipo_owner_tz($owner);
+    $today = (new DateTimeImmutable('now', $tz))->format('Y-m-d');
+    $out = ['fed' => 0, 'water_ml' => 0, 'water' => 0, 'pee' => 0, 'poop' => 0, 'meds' => 0, 'weighed' => false];
+    $pid = (int) $pet['id'];
+    try {
+        $db = rrp_db();
+        $q = $db->prepare('SELECT kind, COUNT(*) n, COALESCE(SUM(amount_ml), 0) ml FROM pet_daily_checks WHERE pet_id = ? AND local_day = ? GROUP BY kind');
+        $q->execute([$pid, $today]);
+        foreach ($q->fetchAll() as $r) {
+            if ($r['kind'] === 'water') {
+                $out['water'] = (int) $r['n'];
+                $out['water_ml'] = (int) $r['ml'];
+            } elseif ($r['kind'] === 'meds') {
+                $out['meds'] = (int) $r['n'];
+            }
+        }
+        $q = $db->prepare('SELECT COUNT(*) FROM feeding_logs WHERE pet_id = ? AND fed_on = ?');
+        $q->execute([$pid, $today]);
+        $out['fed'] = (int) $q->fetchColumn();
+        $q = $db->prepare('SELECT COUNT(*) FROM pet_weight_logs WHERE pet_id = ? AND logged_on = ?');
+        $q->execute([$pid, gmdate('Y-m-d')]);
+        $out['weighed'] = (int) $q->fetchColumn() > 0;
+    } catch (Throwable $e) {
+        error_log('rrp_quick_today: ' . $e->getMessage());
+    }
+    foreach (['pee', 'poop'] as $k) {
+        $out[$k] = count(array_filter(rrp_daily_logs($owner, $pet, $k, 2), static fn($t) => $t->setTimezone($tz)->format('Y-m-d') === $today));
+    }
+    return $out;
 }
 
 /** Local times of the last $days days of logs for one kind, newest first. @return list<DateTimeImmutable> */
