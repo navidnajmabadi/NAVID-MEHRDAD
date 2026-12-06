@@ -574,6 +574,16 @@ function rrp_sipo_proactive(array $owner, array $thread, string $kind): ?array
         'events' => [],
     ];
     $instruction = rrp_sipo_proactive_instruction($kind, $pet !== null, $owner);
+    if ($pet && in_array($kind, ['checkin', 'profile_gap', 'greeting'], true)) {
+        // Vary: show SIPO what it already asked lately, so it picks something else.
+        $prev = rrp_db()->prepare("SELECT body FROM chat_messages WHERE thread_id = ? AND sender_role = 'assistant' AND created_at > (UTC_TIMESTAMP() - INTERVAL 4 DAY) ORDER BY id DESC LIMIT 6");
+        $prev->execute([(int) $thread['id']]);
+        $recent = array_map(static fn($b) => '- ' . mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $b) ?? ''), 0, 120), $prev->fetchAll(PDO::FETCH_COLUMN));
+        if ($recent) {
+            $instruction .= "\nYour recent messages in this chat (do NOT ask the same thing again; choose a different topic, "
+                . "and never ask about anything the Today block says was already logged):\n" . implode("\n", $recent);
+        }
+    }
     $reply = rrp_sipo_guard_choices(rrp_sipo_generate($ctx, $instruction));
     if (trim($reply['text']) === '') {
         return null;

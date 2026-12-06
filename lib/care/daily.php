@@ -33,6 +33,13 @@ function rrp_bath_log(array $owner, array $pet, string $kind, ?string $stool = n
             $at = $at->modify('-1 day'); // "at 23:00" said after midnight
         }
     }
+    $utcAt = $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    // The same kind again within a minute is the same event (double tap, or SIPO saving it twice): no second row, no second coin.
+    $dup = rrp_db()->prepare('SELECT 1 FROM pet_bathroom_logs WHERE pet_id = ? AND kind = ? AND logged_at BETWEEN (? - INTERVAL 60 SECOND) AND (? + INTERVAL 60 SECOND) LIMIT 1');
+    $dup->execute([(int) $pet['id'], $kind, $utcAt, $utcAt]);
+    if ($dup->fetchColumn()) {
+        return ['ok' => true, 'summary' => rrp_bath_summary($owner, $pet, false), 'coins' => 0, 'duplicate' => true];
+    }
     rrp_db()->prepare(
         'INSERT INTO pet_bathroom_logs (pet_id, kind, stool, note, source, logged_at, local_day) VALUES (?, ?, ?, ?, ?, ?, ?)'
     )->execute([
@@ -40,7 +47,7 @@ function rrp_bath_log(array $owner, array $pet, string $kind, ?string $stool = n
         in_array($source, ['chat', 'button', 'manual'], true) ? $source : 'chat',
         $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'), $at->format('Y-m-d'),
     ]);
-    $coins = rrp_coin_award((int) $owner['id'], 'bathroom_log', 'Bathroom log for ' . $pet['name'], null, null, (int) $pet['id']);
+    $coins = rrp_coin_award((int) $owner['id'], 'bathroom_log', ucfirst($kind) . ' logged for ' . $pet['name'], null, null, (int) $pet['id']);
     return ['ok' => true, 'summary' => rrp_bath_summary($owner, $pet, false), 'coins' => $coins];
 }
 

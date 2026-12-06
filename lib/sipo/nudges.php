@@ -100,6 +100,15 @@ function rrp_sipo_nudge_allowed(array $owner, DateTimeImmutable $localNow): arra
     if ((int) $row['n'] >= RRP_SIPO_NUDGES_PER_DAY) {
         return ['ok' => false, 'reason' => 'daily_cap'];
     }
+    // No replies: speak less. 2+ unanswered nudges → once a day; 6+ → once every 3 days (live: the same
+    // question morning and evening for three weeks with almost no answers).
+    $quiet = rrp_sipo_unanswered_nudges((int) $owner['id']);
+    if ($quiet['count'] >= 6 && $quiet['last_at'] && $quiet['last_at'] > gmdate('Y-m-d H:i:s', time() - 3 * 86400)) {
+        return ['ok' => false, 'reason' => 'no_reply_backoff'];
+    }
+    if ($quiet['count'] >= 2 && (int) $row['n'] >= 1) {
+        return ['ok' => false, 'reason' => 'no_reply_backoff'];
+    }
     // Anything in any SIPO thread in the last GAP hours (owner or SIPO) → wait.
     $recent = rrp_db()->prepare(
         "SELECT MAX(t.last_message_at) FROM chat_threads t WHERE t.owner_id = ? AND t.thread_kind = 'si'"
@@ -111,6 +120,28 @@ function rrp_sipo_nudge_allowed(array $owner, DateTimeImmutable $localNow): arra
         return ['ok' => false, 'reason' => 'too_soon'];
     }
     return ['ok' => true];
+}
+
+/**
+ * SIPO's own nudges (not greetings on open) since the owner last wrote anything to SIPO.
+ * @return array{count:int, last_at:?string}
+ */
+function rrp_sipo_unanswered_nudges(int $ownerId): array
+{
+    try {
+        $st = rrp_db()->prepare(
+            "SELECT MAX(m.created_at) FROM chat_messages m JOIN chat_threads t ON t.id = m.thread_id
+             WHERE t.owner_id = ? AND t.thread_kind = 'si' AND m.sender_role = 'user'"
+        );
+        $st->execute([$ownerId]);
+        $lastUser = (string) ($st->fetchColumn() ?: '1970-01-01 00:00:00');
+        $st = rrp_db()->prepare("SELECT COUNT(*) AS n, MAX(created_at) AS last_at FROM sipo_nudges WHERE owner_id = ? AND kind <> 'greeting' AND created_at > ?");
+        $st->execute([$ownerId, $lastUser]);
+        $r = $st->fetch() ?: ['n' => 0, 'last_at' => null];
+        return ['count' => (int) $r['n'], 'last_at' => $r['last_at'] ?: null];
+    } catch (Throwable $e) {
+        return ['count' => 0, 'last_at' => null];
+    }
 }
 
 /** Which pet thread to talk about, and why. @return array{thread:array, kind:string}|null */
@@ -155,10 +186,12 @@ function rrp_sipo_pick_nudge(int $ownerId): ?array
     $gaps = $pet && (empty($pet['weight_kg']) || empty($pet['birth_date']) && empty($pet['age_years']) || empty($pet['image_path']));
     if ($gaps) {
         $asked = rrp_db()->prepare(
-            "SELECT COUNT(*) FROM sipo_nudges WHERE pet_id = ? AND kind = 'profile_gap' AND created_at > (UTC_TIMESTAMP() - INTERVAL 2 DAY)"
+            "SELECT SUM(created_at > (UTC_TIMESTAMP() - INTERVAL 2 DAY)) AS recent, COUNT(*) AS fortnight FROM sipo_nudges
+             WHERE pet_id = ? AND kind = 'profile_gap' AND created_at > (UTC_TIMESTAMP() - INTERVAL 14 DAY)"
         );
         $asked->execute([$petId]);
-        if ((int) $asked->fetchColumn() === 0) {
+        $ga = $asked->fetch() ?: ['recent' => 0, 'fortnight' => 0];
+        if ((int) $ga['recent'] === 0 && (int) $ga['fortnight'] < 2) {   // the weight question was going out every 2 days forever
             return ['thread' => $thread, 'kind' => 'profile_gap'];
         }
     }
