@@ -343,3 +343,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .bday-sky span { animation: none; bottom: auto; top: calc(var(--x) * .8); }
   .bday-card, .bday { animation: none; }
 }
+
+/* Small honest note under the SIPO chat box */
+.sipo-ai-note{flex:none;margin:4px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:12px;line-height:1.35;font-weight:500;color:var(--sub,#7A5C45);text-align:center}

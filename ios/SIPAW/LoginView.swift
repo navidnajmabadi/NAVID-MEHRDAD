@@ -11,6 +11,8 @@ struct LoginView: View {
     @State private var showEmail = false
     @State private var showSignup = false
     @State private var showForgot = false
+    @State private var accept = false
+    @State private var legal: URL?
     @FocusState private var typing: Bool
     @Environment(\.webAuthenticationSession) private var webAuth
 
@@ -28,6 +30,20 @@ struct LoginView: View {
                 Text("Woof! I’m SIPO").font(.title.weight(.black))
                 Text("Your pet’s new best friend.").foregroundStyle(Theme.sub)
 
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(isOn: $accept) {
+                        (Text("I accept the ") + Text("Terms").underline() + Text(" and ") + Text("Privacy Policy").underline() + Text("."))
+                            .font(.footnote).foregroundStyle(Theme.text)
+                    }
+                    .toggleStyle(.switch)
+                    HStack(spacing: 16) {
+                        Button("Read the Terms") { legal = api.url("legal.php?doc=terms") }
+                        Button("Read the Privacy Policy") { legal = api.url("legal.php?doc=privacy") }
+                    }.font(.footnote.weight(.semibold))
+                    if !accept { Text("Accept to continue.").font(.caption).foregroundStyle(Theme.sub) }
+                }
+                .padding(.top, 8)
+
                 SignInWithAppleButton(.continue) { req in
                     req.requestedScopes = [.fullName, .email]
                 } onCompletion: { result in
@@ -36,7 +52,7 @@ struct LoginView: View {
                 .signInWithAppleButtonStyle(.black)
                 .frame(height: 52)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
-                .padding(.top, 8)
+                .disabled(!accept).opacity(accept ? 1 : 0.45)
 
                 Button { Task { await google() } } label: {
                     Text("Continue with Google").font(.body.weight(.heavy))
@@ -45,6 +61,7 @@ struct LoginView: View {
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.text, lineWidth: 2))
                         .foregroundStyle(Theme.text)
                 }
+                .disabled(!accept).opacity(accept ? 1 : 0.45)
 
                 if showEmail {
                     VStack(alignment: .leading, spacing: 6) {
@@ -60,7 +77,7 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(Theme.blue, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(.white)
                     }
-                    .disabled(busy || email.isEmpty || password.isEmpty)
+                    .disabled(busy || email.isEmpty || password.isEmpty || !accept).opacity(accept ? 1 : 0.45)
                     HStack {
                         Button("Forgot password?") { showForgot = true }
                         Spacer()
@@ -72,10 +89,10 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(Theme.blue, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(.white)
                     }
+                    .disabled(!accept).opacity(accept ? 1 : 0.45)
                     Button("New here? Create an account") { showSignup = true }.font(.footnote.weight(.semibold))
                 }
                 if !error.isEmpty { Text(error).foregroundStyle(.red).font(.footnote).multilineTextAlignment(.center) }
-                Text("By continuing you accept the Terms and Privacy Policy.").font(.caption).foregroundStyle(Theme.sub)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -86,6 +103,7 @@ struct LoginView: View {
         .overlay { if busy { PawLoading(text: "Signing you in…") } }
         .sheet(isPresented: $showSignup) { SignupView() }
         .sheet(isPresented: $showForgot) { SafariSheet(url: api.url("forgot-password.php")) }
+        .sheet(item: $legal) { SafariSheet(url: $0) }
     }
 
     private func signIn() async {
@@ -98,7 +116,7 @@ struct LoginView: View {
     private func google() async {
         error = ""
         do {
-            let callback = try await webAuth.authenticate(using: api.url("oauth/google-start.php?app=1"), callbackURLScheme: "sipaw", preferredBrowserSession: .ephemeral)
+            let callback = try await webAuth.authenticate(using: api.url("oauth/google-start.php?app=1&terms=1"), callbackURLScheme: "sipaw", preferredBrowserSession: .ephemeral)
             busy = true
             defer { busy = false }
             try await api.finishWebSignIn(callback: callback)

@@ -6,7 +6,7 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 ## A. Accounts and onboarding
 | Feature | How it works | Main files |
 |---------|--------------|------------|
-| Sign up, log in, log out | Email + password; asks only what SIPO should call you, email, password, terms. Google sign-in when keys are set; in the iPhone app Google hands the app a one-time code (`sipaw://auth`). In the iPhone app, Log out on any web page (or landing on login/signup) signs the app out and shows its own login screen (Apple, Google, email); the app also clears its web cookies | `signup.php`, `login.php`, `lib/auth.php`, `lib/google_sso.php`, `oauth/` |
+| Sign up, log in, log out | Email + password; **log in also asks to accept the Terms and Privacy Policy** (web: required tick box, also before Google; app: switch that unlocks Apple, Google and email) and saves `owners.terms_accepted_at` / `privacy_accepted_at`; asks only what SIPO should call you, email, password, terms. Google sign-in when keys are set; in the iPhone app Google hands the app a one-time code (`sipaw://auth`). In the iPhone app, Log out on any web page (or landing on login/signup) signs the app out and shows its own login screen (Apple, Google, email); the app also clears its web cookies | `signup.php`, `login.php`, `lib/auth.php`, `lib/google_sso.php`, `oauth/` |
 | Stay logged in | 60-day "keep me logged in" token (hashed, rotated). Sessions live in their own folder; form token also lives in a cookie so open pages survive | `lib/auth.php`, `lib/bootstrap.php` |
 | Safer login | 5 wrong tries per email+IP in 15 minutes, open-redirect fix, password reset by email link | `lib/auth.php`, `lib/password_reset.php` |
 | Welcome flow | SIPO says hello, asks name and country, then the tour, then the chat adds the pet; photo and profile steps are plain code, not model whim | `welcome.php`, `lib/onboarding.php` |
@@ -28,7 +28,7 @@ Main files are in `code font`. "Pages" are PHP files in the repo root; "API" fil
 | Files in chat | Photos and PDFs (several at once): lab reports, vaccine cards, food labels, pet photo; paste, drag and drop, camera. Photos are shrunk before upload | `api/si/upload.php`, `lib/care/uploads.php`, `assets/js/upload-many.js` |
 | Memory | Facts per pet plus a rolling summary; recent turns only, so cost stays flat | `lib/sipo/memory.php` |
 | Token diet | Only the tools and prompt blocks a message needs, low reasoning effort, 3 tool rounds max | `lib/sipo/router.php`, `docs/TOKENS.md` |
-| Safety | No diagnoses, no doses, emergency lifts every limit and alerts the owner | `lib/sipo/prompt.php` |
+| Safety | No diagnoses, no doses, emergency lifts every limit and alerts the owner. Under the chat box (web and app): "SIPO is AI and can make mistakes. Check with your vet." | `lib/sipo/prompt.php`, `si-chat.php`, `ios/SIPAW/ChatView.swift` |
 | Reply buttons | A tool can add link buttons under SIPO's reply (e.g. "Change Milo's photo"); shown on the web and in the iPhone app (inside the app they open as a page with Done) | `lib/sipo/tools.php` (`$ctx['links']`), `ios/SIPAW/ChatView.swift` |
 | Pet birthday | On the pet's birthday (owner's time zone; Feb 29 pets on Feb 28) Home shows a card with rising balloons and emoji, "Happy birthday, NAME!" and the new age, once per pet per day (`?birthday=1` shows it again). SIPO also wishes them a happy birthday once that day | `dashboard.php`, `lib/pets.php` (`rrp_pet_birthday_today`), `assets/css/sipaw-ui.css`, `lib/sipo/prompt.php` |
 | Waiting bubble | Says what SIPO is doing ("Setting that up as a reminder…") and changes if it takes long | `assets/js/sipo-chat.js` |
@@ -113,3 +113,8 @@ Square connection check), Coupons, Emails (preview templates), **NAKI brain**, *
 | Site health | Uptime from cron check-ins, database speed, disk, biggest tables | `admin/site.php` |
 | PWA | Installable app, home-screen icon is SIPO's face, offline page, service worker caches static files only | `manifest.webmanifest`, `sw.js` |
 | Looks | Friendly (default) and Clean; saved on the account | `assets/css/skins.css`, `lib/layout.php` |
+
+## Legal
+| Page | What it says | File |
+|------|--------------|------|
+| Terms of Service and Privacy Policy | Real text (Dec 2026): not a vet, AI can be wrong, owner responsible for care, lost-pet and finder features only connect people, as-is, limit of liability, indemnity, Ontario law; data never sold, not used for ads, encrypted in transit, people do not read chats or records except on request, to fix a reported problem or by law, services used (OpenAI, Square, Apple, Google, hosting, email, Open-Meteo, OpenStreetMap), delete in Settings | `legal.php` |

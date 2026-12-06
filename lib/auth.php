@@ -217,6 +217,19 @@ const RRP_REMEMBER_DAYS = 60;
 const RRP_LOGIN_MAX_FAILS = 5;
 const RRP_LOGIN_WINDOW_MIN = 15;
 
+/** The owner ticked "I accept the Terms and Privacy Policy" (sign up or log in): keep when they last accepted. */
+function rrp_auth_record_terms(int $ownerId): void
+{
+    if ($ownerId <= 0) {
+        return;
+    }
+    try {
+        rrp_db()->prepare('UPDATE owners SET terms_accepted_at = UTC_TIMESTAMP(), privacy_accepted_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$ownerId]);
+    } catch (Throwable $e) {
+        // never block a login over this
+    }
+}
+
 function rrp_auth_start_owner_session(int $ownerId, bool $remember): void
 {
     rrp_start_session();

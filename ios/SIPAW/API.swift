@@ -120,7 +120,7 @@ final class API: ObservableObject {
     }
 
     func login(email: String, password: String) async throws {
-        let r = try await request("api/auth/login.php", method: "POST", body: ["email": email, "password": password])
+        let r = try await request("api/auth/login.php", method: "POST", body: ["email": email, "password": password, "accept_terms": true])
         guard r.status == 200, r.json["ok"] as? Bool == true else {
             throw APIError(message: r.json["error"] as? String ?? "Could not sign in. Check your connection and try again.")
         }
@@ -160,7 +160,7 @@ final class API: ObservableObject {
 
     /// Sign in with Apple: the identity token is checked by the server against Apple's keys.
     func appleSignIn(identityToken: String, name: String) async throws {
-        let r = try await request("api/auth/apple.php", method: "POST", body: ["identity_token": identityToken, "name": name])
+        let r = try await request("api/auth/apple.php", method: "POST", body: ["identity_token": identityToken, "name": name, "accept_terms": true])
         guard r.status == 200, r.json["ok"] as? Bool == true else { throw APIError(message: r.json["error"] as? String ?? "Apple sign-in failed. Please try again.") }
         csrf = r.json["csrf"] as? String ?? ""
         _ = try await loadMe()
