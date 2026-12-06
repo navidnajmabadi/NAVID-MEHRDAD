@@ -67,7 +67,7 @@ function rrp_sipo_score_reply(string $reply, array $tools, array $ctx = []): arr
     // Claimed an action but nothing was saved.
     $claims = (bool) preg_match('/\b(done|saved|updated|changed|i\'?ll remind you|i\'?ve set|booked)\b/i', $reply);
     $acted = (bool) array_intersect($tools, ['update_pet_profile', 'save_pet_fact', 'set_reminder', 'care_record_done', 'reminder_outcome',
-        'routine_plan', 'food_save', 'set_meal_times', 'log_expense', 'treatment_start', 'start_lost_mode']);
+        'routine_plan', 'routine_stop', 'lab_edit', 'pet_photo', 'food_save', 'set_meal_times', 'log_expense', 'treatment_start', 'start_lost_mode']);
     $checks['claims_match_actions'] = !$claims || $acted || !empty($ctx['proactive']);
     if (!$checks['claims_match_actions'] && !in_array('false_claim', $issues, true)) {
         $issues[] = 'false_claim';

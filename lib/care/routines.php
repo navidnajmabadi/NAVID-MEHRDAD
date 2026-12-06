@@ -212,6 +212,51 @@ function rrp_care_record_done(array $owner, array $pet, string $key, string $dat
  * Start a routine from a date (no "last done" needed), e.g. "brush teeth every 2 days from today".
  * @return array{ok:bool, error?:string, next_due?:string}
  */
+/**
+ * The owner asked SIPO to stop a routine: open reminders for it are closed (a care catalog routine by key,
+ * or one of the owner's own routines by title). Saved history stays.
+ * @return array{ok:bool, error?:string, stopped?:string}
+ */
+function rrp_care_stop(array $owner, array $pet, string $key, string $title = ''): array
+{
+    $petId = (int) $pet['id'];
+    $key = trim($key);
+    $title = trim($title);
+    if ($key !== '') {
+        $name = null;
+        foreach (rrp_care_catalog(rrp_care_species($pet), rrp_care_region($owner, $pet), $pet['lifestyle'] ?? null) as $c) {
+            if ($c['key'] === $key) {
+                $name = $c['title'];
+            }
+        }
+        if ($name === null) {
+            return ['ok' => false, 'error' => 'Unknown routine ' . $key . '. Use a key from "Care routines".'];
+        }
+        $st = rrp_db()->prepare(
+            "UPDATE care_reminders SET status = 'dismissed', outcome = 'skipped', outcome_note = 'Stopped by the owner'
+             WHERE pet_id = ? AND kind = 'routine' AND routine_key = ? AND status IN ('scheduled','sent','snoozed','pending_approval')"
+        );
+        $st->execute([$petId, $key]);
+        rrp_sipo_save_fact((int) $owner['id'], $petId, 'interval_' . $key, 'stopped by owner', 'routine');
+        return ['ok' => true, 'stopped' => $name, 'reminders_closed' => $st->rowCount()];
+    }
+    if ($title === '') {
+        return ['ok' => false, 'error' => 'Say which routine: a routine key or its title.'];
+    }
+    $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $title) . '%';
+    $r = rrp_db()->prepare("UPDATE pet_routines SET active = 0, user_edited = 1 WHERE pet_id = ? AND active = 1 AND title LIKE ?");
+    $r->execute([$petId, $like]);
+    $c = rrp_db()->prepare(
+        "UPDATE care_reminders SET status = 'dismissed', outcome = 'skipped', outcome_note = 'Stopped by the owner'
+         WHERE pet_id = ? AND title LIKE ? AND status IN ('scheduled','sent','snoozed','pending_approval')"
+    );
+    $c->execute([$petId, $like]);
+    if ($r->rowCount() + $c->rowCount() === 0) {
+        return ['ok' => false, 'error' => 'No active routine or reminder with that title.'];
+    }
+    return ['ok' => true, 'stopped' => $title, 'reminders_closed' => $c->rowCount()];
+}
+
 function rrp_care_plan(array $owner, array $pet, string $key, int $intervalDays, ?string $startLocal = null): array
 {
     $item = null;

@@ -47,6 +47,8 @@ function rrp_sipo_tool_defs(bool $onboarding): array
             'vet_kcal_per_day' => ['type' => 'integer', 'description' => 'Daily calories ONLY if the vet gave a number'],
             'activity' => ['type' => 'string', 'enum' => ['low', 'normal', 'high']],
             'lifestyle' => ['type' => 'string', 'enum' => ['indoor', 'outdoor', 'mixed']],
+            'identifying_marks' => ['type' => 'string', 'description' => 'Marks finders can recognise (white paw, scar, collar)'],
+            'magic_word' => ['type' => 'string', 'description' => 'A word the pet reacts to, shown on the Lost poster'],
         ]);
         $defs[] = $fn('save_pet_fact', 'Remember a lasting fact about the pet or its routine (food brand, vet name, allergy, fear, last vaccine date…).', [
             'key' => ['type' => 'string', 'description' => 'short snake_case key, e.g. food_brand, vet_clinic, last_rabies_vaccine'],
@@ -158,6 +160,21 @@ function rrp_sipo_care_tool_defs(callable $fn): array
             'times' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Local HH:MM'],
             'portion_note' => ['type' => 'string'],
         ], ['times']),
+        $fn('routine_stop', 'The owner wants a routine stopped (no more reminders). Use a routine key from "Care routines", or the title of their own routine.', [
+            'routine_key' => ['type' => 'string'], 'title' => ['type' => 'string'],
+        ]),
+        $fn('lab_edit', 'Add, correct or delete a lab result (blood, urine or stool test) the owner tells you about. "The ALT was 85, not 58" = correct. Check the value with the owner before saving.', [
+            'action' => ['type' => 'string', 'enum' => ['add', 'correct', 'delete', 'delete_test']],
+            'indicator' => ['type' => 'string', 'description' => 'e.g. ALT, Creatinine, Glucose (not needed for delete_test)'],
+            'value' => ['type' => 'string', 'description' => 'Number, or a word like Positive'],
+            'unit' => ['type' => 'string'],
+            'range' => ['type' => 'string', 'description' => 'Reference range if known, e.g. "10-100"'],
+            'test_date' => ['type' => 'string', 'description' => 'YYYY-MM-DD of the test; default the latest test with that indicator (today for add)'],
+            'kind' => ['type' => 'string', 'enum' => ['blood', 'urine', 'stool'], 'description' => 'Only for add; default blood'],
+        ], ['action']),
+        $fn('pet_photo', 'The owner wants to add, change or remove the pet\'s photo. Shows a button that opens the photo section of the pet\'s profile, where they pick or remove it.', [
+            'action' => ['type' => 'string', 'enum' => ['add', 'change', 'remove']],
+        ]),
     ];
 }
 
@@ -183,7 +200,7 @@ function rrp_sipo_norm_kind(string $kind, string $other = ''): string
 const RRP_SIPO_PET_TOOLS = ['update_pet_profile', 'save_pet_fact', 'set_reminder', 'care_record_done', 'reminder_outcome',
     'treatment_start', 'treatment_add_medicine', 'treatment_log', 'treatment_recheck', 'treatment_finish', 'food_save',
     'food_log_meal', 'food_supply', 'set_meal_times', 'log_bathroom', 'log_walk', 'set_walk_goal', 'routine_plan',
-    'log_expense', 'post_to_social', 'start_lost_mode', 'mark_pet_found'];
+    'routine_stop', 'lab_edit', 'pet_photo', 'log_expense', 'post_to_social', 'start_lost_mode', 'mark_pet_found'];
 
 function rrp_sipo_run_tool(string $name, array $args, array &$ctx): array
 {
@@ -323,6 +340,8 @@ function rrp_sipo_run_tool_on_pet(string $name, array $args, array &$ctx): array
         case 'log_walk':
         case 'set_walk_goal':
         case 'routine_plan':
+        case 'routine_stop':
+        case 'lab_edit':
             if ($pet === null) {
                 return ['ok' => false, 'error' => 'No pet yet.'];
             }
@@ -332,6 +351,16 @@ function rrp_sipo_run_tool_on_pet(string $name, array $args, array &$ctx): array
                 $ctx['pet'] = rrp_pet_by_id((int) $pet['id'], $ownerId) ?: $pet;
             }
             return $res;
+
+        case 'pet_photo':
+            if ($pet === null) {
+                return ['ok' => false, 'error' => 'No pet yet.'];
+            }
+            $remove = ($args['action'] ?? '') === 'remove';
+            $ctx['links'][] = ['url' => 'dashboard.php?pet=' . (int) $pet['id'] . '&photo=1',
+                'label' => $remove ? 'Remove ' . $pet['name'] . '’s photo' : (empty($pet['image_path']) ? 'Add a photo of ' . $pet['name'] : 'Change ' . $pet['name'] . '’s photo')];
+            return ['ok' => true, 'has_photo' => !empty($pet['image_path']),
+                'note' => 'A button under your reply opens the photo box on Home. ' . ($remove ? 'Tell them to tap "Remove photo" there.' : 'Tell them to choose a clear face photo there. They can also just send a photo of the pet here in chat: it becomes the profile picture.')];
 
         case 'get_weather':
             $c = rrp_sipo_owner_coords($owner);
@@ -420,6 +449,8 @@ function rrp_sipo_run_care_tool(string $name, array $a, array $owner, array $pet
                 isset($a['km']) && is_numeric($a['km']) ? (int) round((float) $a['km'] * 1000) : null, null, 'chat', null, $str('note')),
             'set_walk_goal' => rrp_walk_set_goal($pet, (int) ($a['minutes_per_day'] ?? 0)),
             'routine_plan' => rrp_care_plan($owner, $pet, (string) ($a['routine_key'] ?? ''), (int) ($a['interval_days'] ?? 0), $str('start')),
+            'routine_stop' => rrp_care_stop($owner, $pet, (string) ($a['routine_key'] ?? ''), (string) ($a['title'] ?? '')),
+            'lab_edit' => rrp_labs_edit($owner, $pet, $a),
             default => ['ok' => false, 'error' => 'Unknown tool'],
         };
     } catch (Throwable $e) {
@@ -594,6 +625,12 @@ function rrp_sipo_update_pet_fields(int $petId, int $ownerId, array $args): arra
     }
     if (in_array($args['activity'] ?? null, ['low', 'normal', 'high'], true)) {
         $sets[] = 'activity = ?'; $vals[] = $args['activity']; $saved[] = 'activity';
+    }
+    if (!empty($args['identifying_marks'])) {
+        $sets[] = 'identifying_marks = ?'; $vals[] = $str($args['identifying_marks'], 500); $saved[] = 'identifying_marks';
+    }
+    if (!empty($args['magic_word'])) {
+        $sets[] = 'magic_word = ?'; $vals[] = $str($args['magic_word'], 60); $saved[] = 'magic_word';
     }
     if (in_array($args['lifestyle'] ?? null, ['indoor', 'outdoor', 'mixed'], true)) {
         $sets[] = 'lifestyle = ?'; $vals[] = $args['lifestyle']; $saved[] = 'lifestyle';

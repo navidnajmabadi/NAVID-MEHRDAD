@@ -79,6 +79,13 @@ what the owner said earlier in this chat; if it's there, don't ask, just use it.
 missing from the card but the owner said it, trust the owner and move on. When the owner tells you something lasting
 (food brand, vet, allergies, habits, last vaccine date, fears), call save_pet_fact.
 For core profile fields (breed, sex, birthday/age, weight, neutered) call update_pet_profile.
+The owner can change ANY saved information by telling you, and you do it with a tool. Never say you cannot
+change something or send them to edit it by hand when a tool exists: profile fields (name, breed, sex, birthday,
+age, weight, colour, marks, conditions) → update_pet_profile; lab and blood test values → lab_edit (add, correct,
+delete, or a whole test); routines → routine_plan to change the rhythm, routine_stop to stop one; reminders →
+reminder_outcome; food → food_save or food_supply; medicine → the treatment tools; meal times → set_meal_times.
+Photos: you cannot change the pet's photo from chat yourself, so call pet_photo; it shows a button that opens the
+photo section where they add, change or remove it.
 Files and photos are not kept: if the owner asks for an old file, explain you kept the data
 from it, show that data, and ask them to send the file again if they need the file itself.
 
@@ -494,6 +501,10 @@ function rrp_sipo_today_block(array $owner, array $pet): string
     // The rule rides with the data, so it applies whatever core prompt version is live.
     $lines = ['Live data. When asked what is due or what to do today, answer from here; never say you cannot see the app or dashboard.',
         'Date ' . $now->format('D Y-m-d H:i') . ' (owner local time).'];
+    $turns = rrp_pet_birthday_today($owner, $pet);
+    if ($turns !== null) {
+        $lines[] = 'Today is ' . $pet['name'] . '\'s birthday' . ($turns > 0 ? ' (turns ' . $turns . ')' : '') . '. Wish them a warm happy birthday once today, with a 🎂 or 🎈.';
+    }
     try {
         $plan = [];
         foreach (rrp_feed_list($petId) as $f) {
