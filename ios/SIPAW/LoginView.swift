@@ -140,7 +140,8 @@ struct LoginView: View {
             defer { busy = false }
             do { try await api.appleSignIn(identityToken: token, name: name) } catch { self.error = error.localizedDescription }
         case .failure(let e):
-            if (e as? ASAuthorizationError)?.code != .canceled { error = "Apple sign-in did not finish. Please try again." }
+            // The number says why (1000: the build has no Sign in with Apple permission, or the device has no Apple Account).
+            if (e as? ASAuthorizationError)?.code != .canceled { error = "Apple sign-in did not finish (code \((e as NSError).code)). Please try again, or use Google or email." }
         }
     }
 }

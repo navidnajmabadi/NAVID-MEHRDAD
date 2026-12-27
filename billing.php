@@ -6,11 +6,12 @@ require_once __DIR__ . '/lib/layout.php';
 // Billing: pay for Plus (coupon, care weeks, paw coins), the saved card and auto-renew, payment history and receipts (PDF).
 $owner = rrp_require_owner();
 $nav = rrp_owner_nav_context((int) $owner['id']);
+$inApp = rrp_is_ios_app();   // the iPhone app sells Plus with Apple In-App Purchase only: no card, price, coupon or coins here
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && rrp_verify_csrf($_POST['csrf'] ?? null)) {
     $act = (string) ($_POST['act'] ?? '');
-    if ($act === 'checkout') {
+    if ($act === 'checkout' && !$inApp) {
         $r = rrp_billing_checkout($owner, (string) ($_POST['plan'] ?? 'plus_monthly'));
         if (!empty($r['ok'])) {
             header('Location: ' . $r['url'], true, 303);
@@ -79,7 +80,7 @@ rrp_app_start(['nav' => 'billing']);
         <p class="sub">Admin accounts have everything on and never subscribe or pay. Nothing to do here.</p>
       <?php elseif ($state === 'plus'): ?>
         <h2>You are on Plus</h2>
-        <p class="sub"><?= $acc['canceled'] ? 'Canceled: Plus keeps working until ' . rrp_h((string) $plusUntil) . ', then stops. No more charges.' : ($plusUntil ? 'Plus until ' . rrp_h((string) $plusUntil) . '.' . ($profile['auto_renew'] ? ' It renews automatically.' : ' Auto-renew is off.') : 'Plus is on for this account.') ?></p>
+        <p class="sub"><?= $acc['canceled'] ? 'Canceled: Plus keeps working until ' . rrp_h((string) $plusUntil) . ', then stops. No more charges.' : ($plusUntil ? 'Plus until ' . rrp_h((string) $plusUntil) . '.' . ($profile['auto_renew'] ? ' It renews automatically.' : ($inApp ? '' : ' Auto-renew is off.')) : 'Plus is on for this account.') ?></p>
       <?php elseif ($state === 'trial'): ?>
         <h2>Free trial: <?= (int) $acc['days_left'] ?> <?= $acc['days_left'] === 1 ? 'day' : 'days' ?> left</h2>
         <p class="sub">Everything is open until <?= rrp_h((string) $trialEnd) ?>. After that, Health stays visible to read and SIPO needs Plus. Subscribe any time.</p>
@@ -109,7 +110,11 @@ rrp_app_start(['nav' => 'billing']);
   </section>
   <?php endif; ?>
 
-  <?php if ($monthly && !$isAdmin): ?>
+  <?php if ($inApp && !$isAdmin): ?>
+  <section class="care-card"><h3 class="label">SIPAW Plus</h3>
+    <p class="sub"><?= $state === 'plus' ? 'See what is included, or restore a purchase, on the Plus screen.' : 'Subscribe or restore a purchase on the Plus screen.' ?></p>
+    <p style="margin-top:12px"><a class="btn primary" href="sipaw://plus">Open SIPAW Plus</a></p></section>
+  <?php elseif ($monthly && !$isAdmin): ?>
   <section class="care-card" id="plusPay"
     data-csrf="<?= rrp_h($csrf) ?>" data-app-id="<?= rrp_h($sq['application_id']) ?>" data-location-id="<?= rrp_h($sq['location_id']) ?>"
     data-has-card="<?= $profile['card_id'] !== '' ? '1' : '0' ?>" data-ready="<?= $cardsReady ? '1' : '0' ?>">
@@ -150,7 +155,20 @@ rrp_app_start(['nav' => 'billing']);
   </section>
   <?php endif; ?>
 
-  <?php if ($profile['card_id'] !== ''): ?>
+  <?php if ($inApp && $profile['card_id'] !== '' && $state === 'plus' && !$acc['canceled'] && $profile['auto_renew']): ?>
+  <section class="care-card" id="plusManage" data-csrf="<?= rrp_h($csrf) ?>">
+    <h3 class="label">Your subscription</h3>
+    <p class="sub">You pay for Plus with a saved card. It renews automatically<?= $plusUntil ? ' on ' . rrp_h((string) $plusUntil) : '' ?>.</p>
+    <button type="button" class="btn outline cancel-open" id="cancelOpen">Cancel subscription</button>
+    <form class="cancel-form" id="cancelForm" hidden>
+      <label for="cancelWhy">Would you tell us why? (optional)</label>
+      <select id="cancelWhy"><option value="">Prefer not to say</option><option value="not_using">I do not use it enough</option><option value="missing_feature">Something I need is missing</option><option value="temporary">Only needed it for a while</option><option value="other">Other</option></select>
+      <button type="submit" class="btn primary" id="cancelGo">Yes, cancel my subscription</button>
+      <button type="button" class="btn outline" id="cancelKeep">Keep my subscription</button>
+    </form>
+    <p class="meta" id="pmMsg" role="status" aria-live="polite"></p>
+  </section>
+  <?php elseif (!$inApp && $profile['card_id'] !== ''): ?>
   <section class="care-card" id="plusManage" data-csrf="<?= rrp_h($csrf) ?>">
     <h3 class="label">Your subscription</h3>
     <p class="sub">💳 <?= rrp_h(ucwords(strtolower(str_replace('_', ' ', $profile['card_brand'] ?: 'Card')))) ?> ending <?= rrp_h($profile['card_last4']) ?></p>
@@ -248,4 +266,4 @@ rrp_app_start(['nav' => 'billing']);
 </div>
 <?php
 rrp_app_end(['nav' => 'billing', 'unread' => $nav['unread'], 'lost_active' => $nav['lost_active'],
-    'scripts' => array_merge($cardsReady ? ['https://web.squarecdn.com/v1/square.js'] : [], ['assets/js/plus-checkout.js'])]);
+    'scripts' => array_merge($cardsReady && !$inApp ? ['https://web.squarecdn.com/v1/square.js'] : [], ['assets/js/plus-checkout.js'])]);

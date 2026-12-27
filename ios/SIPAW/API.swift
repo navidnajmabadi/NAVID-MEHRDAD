@@ -28,6 +28,8 @@ final class API: ObservableObject {
     @Published var name = ""
     @Published var plan = "free"
     @Published var paidPlus = false
+    /// Plus that Apple bills (bought in the app), not Plus from the website or a gift.
+    @Published var applePlus = false
     @Published var accessState = ""
     @Published var trialDaysLeft: Int?
     @Published var trialDays = 7
@@ -110,6 +112,7 @@ final class API: ObservableObject {
         accountToken = r.json["apple_account_token"] as? String ?? ""
         planExpires = r.json["plan_expires_at"] as? String
         paidPlus = r.json["paid_plus"] as? Bool ?? false
+        applePlus = r.json["plus_source"] as? String == "apple"
         if let a = r.json["access"] as? [String: Any] { accessState = a["state"] as? String ?? ""; trialDaysLeft = a["days_left"] as? Int; trialDays = a["trial_days"] as? Int ?? 7 }
         if let o = r.json["owner"] as? [String: Any] {
             plan = o["plan"] as? String ?? "free"

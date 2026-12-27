@@ -29,6 +29,7 @@ final class StoreManager: ObservableObject {
     /// Loads Plus from the App Store, with one quiet retry. When it still fails the person gets a message that
     /// matches the cause, and the real reason goes to Admin → Errors (once per launch) so we can fix it.
     func loadProduct() async {
+        if api?.paidPlus == true { return }   // nothing to sell to someone who has Plus, so no App Store error either
         var lastError: Error?
         for attempt in 0..<2 {
             if attempt > 0 { try? await Task.sleep(nanoseconds: 2_000_000_000) }

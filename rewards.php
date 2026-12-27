@@ -12,6 +12,7 @@ $history = rrp_coin_history((int) $owner['id'], 15);
 $petNames = array_map(static fn($p) => mb_strtolower(trim((string) $p['name'])), rrp_pets_by_owner((int) $owner['id']));
 $week = rrp_week_progress($owner, rrp_week_start($owner));
 $pct = rrp_week_discount_pct($owner);
+$inApp = rrp_is_ios_app();   // Plus discounts belong to the website payment, so the iPhone app does not advertise them
 $ref = rrp_referral_progress((int) $owner['id']);
 $link = rrp_referral_link($owner);
 
@@ -34,13 +35,13 @@ rrp_app_start(['nav' => 'settings']);
 
   <section class="care-card">
     <h3 class="label">This week</h3>
-    <p class="sub">A perfect week: check in on <?= RRP_WEEK_MIN_ACTIVE_DAYS ?> days and finish every reminder due that week. Each perfect week takes 5% off your next Plus month, up to 20%.</p>
+    <p class="sub">A perfect week: check in on <?= RRP_WEEK_MIN_ACTIVE_DAYS ?> days and finish every reminder due that week.<?= $inApp ? '' : ' Each perfect week takes 5% off your next Plus month, up to 20%.' ?></p>
     <dl class="care-kv" style="margin-top:12px">
       <div><dt>Days checked in</dt><dd><b class="data"><?= (int) $week['active_days'] ?></b> / <?= (int) $week['need_days'] ?></dd></div>
       <?php if ((int) $week['due'] > 0): ?><div><dt>Reminders done</dt><dd><b class="data"><?= (int) $week['done'] ?></b> / <?= (int) $week['due'] ?></dd></div><?php else: ?><div><dt>Reminders</dt><dd><small>None due this week</small></dd></div><?php endif; ?>
     </dl>
     <div class="care-meter" style="margin-top:10px"><span style="width:<?= (int) min(100, round(100 * min(1, $week['active_days'] / max(1, $week['need_days'])) * ($week['due'] ? $week['done'] / $week['due'] : 1))) ?>%"></span></div>
-    <p class="meta"><?= $week['perfect'] ? '🌟 On track for a perfect week!' : 'Keep going, SIPO will cheer you on.' ?> · <?= $pct > 0 ? 'Saved so far: <b>' . $pct . '% off</b>' : 'Your first perfect week takes <b>5% off</b> your next Plus month.' ?></p>
+    <p class="meta"><?= $week['perfect'] ? '🌟 On track for a perfect week!' : 'Keep going, SIPO will cheer you on.' ?><?= $inApp ? '' : ' · ' ?><?= $inApp ? '' : ($pct > 0 ? 'Saved so far: <b>' . $pct . '% off</b>' : 'Your first perfect week takes <b>5% off</b> your next Plus month.') ?></p>
   </section>
 
   <section class="care-card">

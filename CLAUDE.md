@@ -65,6 +65,8 @@ node --check assets/js/file.js                 # and every JS file
 - iPhone: the keyboard can leave the page pushed up; the chat sizes itself to `visualViewport`. Camera photos can be huge or have no file type; they are redrawn as JPEG before upload.
 - Overlapping cron runs sent duplicate messages; per-owner database locks (`rrp_lock_try`) prevent it. Keep new cron work behind a lock.
 - A 99.9% coupon left CAD 0.02 and an early rule refused it. Check Square's real limits (minimum card payment in Canada is CAD 0.01) before adding your own.
+- iPhone builds: always use `ios/archive.sh`. A plain `CODE_SIGNING_ALLOWED=NO` archive loses the Sign in with Apple permission, and Apple rejected 1.0 (17) for it. The script stops when the permission is missing.
+- iPhone app: never show or accept card payment, coupons, prices or Plus discounts inside the app (`rrp_is_ios_app()`); Apple rejects it (3.1.1). Store images and videos must not mention trials, prices or discounts (2.3.14).
 - macOS: `sed -i ''` (empty suffix); zsh treats a lone `==word` as a command and an unmatched glob as an error.
 - Extensions the code relies on: `curl` (Square, OpenAI), `iconv` (PDF text), PDO MySQL. Nothing else is assumed.
 
