@@ -65,7 +65,7 @@ function rrp_tour_steps(?array $owner = null): array
                 'Finish and save. The route stays in your walk history.']],
         ['key' => 'coins', 'no' => '09', 'sym' => 'Co', 'name' => 'Coins', 'demo' => 'coins',
             'title' => 'Paw coins reward good care, friends earn you free months',
-            'lead' => 'Vaccines, lab reports, walks and meals earn paw coins. A perfect week takes 5% off Plus, up to 20%, and coins can lower the price when you subscribe.',
+            'lead' => 'Vaccines, lab reports, walks and meals earn paw coins. ' . (rrp_is_ios_app() ? 'Do every routine to make it a perfect week.' : 'A perfect week takes 5% off Plus, up to 20%, and coins can lower the price when you subscribe.'),
             'how' => ['Look after your pet as usual. The coins arrive by themselves.',
                 'Do every routine and check in on 4 days of the week to make it a perfect week.',
                 'Invite friends: every 3 who subscribe give you one free month.']],
@@ -380,7 +380,7 @@ function rrp_tour_demo_coins(): void
     <section class="care-card">
       <h3 class="label">This week</h3>
       <div class="td-week"><?php foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $i => $dd): ?><span style="--d:<?= 1 + $i * 0.45 ?>s"><i></i><?= $dd ?></span><?php endforeach; ?></div>
-      <p class="td-perfect" style="--d:4.4s"><b>Perfect week</b> · 5% off your next Plus month</p>
+      <p class="td-perfect" style="--d:4.4s"><b>Perfect week</b><?= rrp_is_ios_app() ? ' · well done!' : ' · 5% off your next Plus month' ?></p>
     </section>
     <section class="care-card td-ref">
       <h3 class="label">Invite friends</h3>

@@ -87,9 +87,8 @@ function rrp_week_evaluate(array $owner): ?array
         ->execute([(int) $owner['id'], $p['week_start'], $p['perfect'] ? 1 : 0, $p['active_days'], $p['due'], $p['done']]);
     if ($p['perfect']) {
         $coins = rrp_coin_award((int) $owner['id'], 'perfect_week', 'Perfect care week', 'week', (int) str_replace('-', '', $p['week_start']));
-        $pct = rrp_week_discount_pct($owner);
         $text = "🌟 Perfect care week! Every reminder done and you checked in on {$p['active_days']} days. "
-            . "That's {$pct}% off your next Plus month so far" . ($coins ? " and +{$coins} coins" : '') . '.';
+            . ($coins ? "+{$coins} coins for you." : 'Well done.');
         foreach (rrp_pets_by_owner((int) $owner['id']) as $pet) {
             $thread = rrp_sipo_thread_for_pet((int) $owner['id'], (int) $pet['id']);
             if ($thread) {

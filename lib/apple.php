@@ -13,8 +13,8 @@ declare(strict_types=1);
  */
 
 /**
- * True inside the SIPAW iPhone app (its web screens send a "SIPAWApp" user agent). Plus is paid on the website's
- * Billing page there too (Square); Apple In-App Purchase is no longer offered, but earlier Apple purchases still count.
+ * True inside the SIPAW iPhone app (its web screens send a "SIPAWApp" user agent). Apple (App Review 3.1.1) requires Plus to be
+ * bought there with In-App Purchase, so card payment, coupons and Plus discounts must not be offered or accepted in the app.
  */
 function rrp_is_ios_app(): bool
 {
@@ -189,6 +189,18 @@ function rrp_apple_recompute(int $ownerId): array
         return ['ok' => true, 'plan' => 'plus', 'expires' => $set];
     }
     return ['ok' => true, 'plan' => (string) ($cur['plan'] ?? 'free'), 'expires' => $cur['plan_expires_at'] ?? null];
+}
+
+/** Does Apple bill this owner's Plus right now (a verified purchase that has not expired or been refunded)? */
+function rrp_apple_active(int $ownerId): bool
+{
+    try {
+        $st = rrp_db()->prepare('SELECT 1 FROM apple_purchases WHERE owner_id = ? AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP() LIMIT 1');
+        $st->execute([$ownerId]);
+        return (bool) $st->fetchColumn();
+    } catch (Throwable $e) {
+        return false;   // migration 031 not run yet
+    }
 }
 
 /** A refund (revoked transaction) takes the Apple-bought time away now. */
