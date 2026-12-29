@@ -63,6 +63,9 @@
 // Clean address bar: /dashboard instead of /dashboard.php (no reload). Only after the server has
 // proved once that /<page> really serves <page>.php (X-SIPAW-Page header), so a refresh never breaks.
 (function () {
+  // Not in the iPhone app: it has no address bar, and builds up to 20 know the onboarding pages only by their .php name
+  // (a cleaned /welcome looked like "left onboarding" and the app went round in circles).
+  if (/SIPAWApp\//.test(navigator.userAgent)) return;
   var m = location.pathname.match(/^\/([a-z0-9-]+)\.php$/);
   if (!m || m[1] === "index" || !window.history || !history.replaceState) return;
   var clean = "/" + m[1] + location.search + location.hash;

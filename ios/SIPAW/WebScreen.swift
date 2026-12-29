@@ -113,9 +113,9 @@ struct WebContainer: UIViewRepresentable {
             // Signed out on a web page (Settings → Log out, or an expired session sent to the login page):
             // go back to the app's own login screen (Apple, Google, email), never the website's login inside the app.
             if let url = action.request.url, url.host == Config.baseURL.host, action.targetFrame?.isMainFrame ?? true {
-                let page = url.lastPathComponent
-                let landing = url.path.isEmpty || url.path == "/" || page == "index.php"
-                if ["logout.php", "login.php", "signup.php", "forgot-password.php"].contains(page) || (landing && action.navigationType != .linkActivated) {
+                let page = url.pageName
+                let landing = url.path.isEmpty || url.path == "/" || page == "index"
+                if ["logout", "login", "signup", "forgot-password"].contains(page) || (landing && action.navigationType != .linkActivated) {
                     NotificationCenter.default.post(name: .sipawSignedOut, object: nil)
                     decisionHandler(.cancel); return
                 }
@@ -130,6 +130,11 @@ struct SafariSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
+}
+
+extension URL {
+    /// "welcome" for both /welcome.php and /welcome: the website may drop the .php from its addresses.
+    var pageName: String { lastPathComponent.hasSuffix(".php") ? String(lastPathComponent.dropLast(4)) : lastPathComponent }
 }
 
 extension Notification.Name {

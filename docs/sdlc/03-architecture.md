@@ -54,7 +54,7 @@ Counts today: about 19,000 lines in `lib/`, about 5,900 in the page files.
 Older pages move to this shape when they are touched. Every function is prefixed `rrp_` (the project's old name, RingRingPaw).
 
 ## A request, step by step
-1. Apache maps `/dashboard` to `dashboard.php` (clean URLs in `.htaccess`).
+1. Apache maps `/dashboard` to `dashboard.php` (clean URLs in `.htaccess`). The browser's address bar is shortened by `assets/js/menu.js`, except inside the iPhone app.
 2. `lib/bootstrap.php` runs first: it finds the **config file** (first readable of a fixed list of paths, including `config/sipaw.php` and the legacy `ringringpaw.php`),
    sets the PHP session (own folder `config/sessions`), sends the **form-token cookie** (it must be sent before any output), installs the error handlers, and loads every module.
 3. The page calls `rrp_require_owner()` (or `rrp_require_admin()`); a "remember me" token restores a login when the session is gone. For owners, `lib/access.php` then decides the **access state** (admin, plus, trial, expired, full): an expired owner is sent to Billing (pages) or gets HTTP 402 (APIs) unless the page is on the short allow-list. `api/me.php` returns the access state, days left and `trial_days` so the iPhone app can show its trial banner and its own after-trial screen. In the app, `WebScreen` stops any main-frame visit to `logout.php`, `login.php`, `signup.php`, `forgot-password.php` (or a redirect to the landing page) and posts `sipawSignedOut`; the app then logs out natively and clears WebKit cookies.

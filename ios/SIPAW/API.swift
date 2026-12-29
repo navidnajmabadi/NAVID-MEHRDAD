@@ -37,6 +37,8 @@ final class API: ObservableObject {
     @Published var accountToken = ""
     /// False for a brand-new account: the app shows the welcome steps (welcome.php) before anything else.
     @Published var onboarded = true
+    /// Onboarding was left once in this session: never send the person back into it, whatever the server says (no loop).
+    var leftOnboarding = false
     /// Set by the Billing page's "Open Plus" button: the app jumps to More, then SIPAW Plus.
     @Published var openPlus = false
 
@@ -108,7 +110,7 @@ final class API: ObservableObject {
             return false
         }
         csrf = r.json["csrf"] as? String ?? csrf
-        onboarded = r.json["onboarded"] as? Bool ?? true
+        onboarded = leftOnboarding || (r.json["onboarded"] as? Bool ?? true)
         accountToken = r.json["apple_account_token"] as? String ?? ""
         planExpires = r.json["plan_expires_at"] as? String
         paidPlus = r.json["paid_plus"] as? Bool ?? false
@@ -179,7 +181,7 @@ final class API: ObservableObject {
         HTTPCookieStorage.shared.cookies?.forEach { HTTPCookieStorage.shared.deleteCookie($0) }
         // The web pages keep their own cookies: clear them too, so no page stays signed in after Log out.
         await WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeCookies], modifiedSince: .distantPast)
-        onboarded = true; csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
+        onboarded = true; leftOnboarding = false; csrf = ""; name = ""; plan = "free"; planExpires = nil; accountToken = ""; paidPlus = false
         loggedIn = false
     }
 }
