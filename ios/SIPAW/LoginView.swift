@@ -14,7 +14,6 @@ struct LoginView: View {
     @State private var accept = false
     @State private var legal: URL?
     @FocusState private var typing: Bool
-    @Environment(\.webAuthenticationSession) private var webAuth
 
     var body: some View {
         ScrollView {
@@ -41,24 +40,7 @@ struct LoginView: View {
                 }
                 .padding(.top, 8)
 
-                SignInWithAppleButton(.continue) { req in
-                    req.requestedScopes = [.fullName, .email]
-                } onCompletion: { result in
-                    Task { await apple(result) }
-                }
-                .signInWithAppleButtonStyle(.black)
-                .frame(height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
-                .disabled(!accept).opacity(accept ? 1 : 0.45)
-
-                Button { Task { await google() } } label: {
-                    Text("Continue with Google").font(.body.weight(.heavy))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 18))
-                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.text, lineWidth: 2))
-                        .foregroundStyle(Theme.text)
-                }
-                .disabled(!accept).opacity(accept ? 1 : 0.45)
+                SocialSignIn(accept: accept, busy: $busy, error: $error)
 
                 if showEmail {
                     VStack(alignment: .leading, spacing: 6) {
@@ -108,6 +90,38 @@ struct LoginView: View {
         defer { busy = false }
         do { try await api.login(email: email.trimmingCharacters(in: .whitespaces), password: password) }
         catch { self.error = error.localizedDescription }
+    }
+}
+
+/// Continue with Apple and Google, on log in and on sign up. Both also create the account the first time.
+/// Locked until the Terms are accepted.
+struct SocialSignIn: View {
+    @EnvironmentObject var api: API
+    @Environment(\.webAuthenticationSession) private var webAuth
+    let accept: Bool
+    @Binding var busy: Bool
+    @Binding var error: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            SignInWithAppleButton(.continue) { req in
+                req.requestedScopes = [.fullName, .email]
+            } onCompletion: { result in
+                Task { await apple(result) }
+            }
+            .signInWithAppleButtonStyle(.black)
+            .frame(height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+
+            Button { Task { await google() } } label: {
+                Text("Continue with Google").font(.body.weight(.heavy))
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Theme.panel, in: RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.text, lineWidth: 2))
+                    .foregroundStyle(Theme.text)
+            }
+        }
+        .disabled(!accept || busy).opacity(accept ? 1 : 0.45)
     }
 
     private func google() async {
