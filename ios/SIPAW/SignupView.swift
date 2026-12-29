@@ -22,6 +22,17 @@ struct SignupView: View {
                     Text("Join SIPAW").font(.title.weight(.black))
                     Text("SIPO keeps track of your pet’s care so you don’t have to. No real name needed.").foregroundStyle(Theme.sub)
 
+                    Toggle(isOn: $accept) {
+                        (Text("I accept the ") + Text("Terms").underline() + Text(" and ") + Text("Privacy Policy").underline() + Text("."))
+                            .font(.footnote).foregroundStyle(Theme.sub)
+                    }
+                    .toggleStyle(.switch)
+                    TermsDropDown { legal = api.url("legal.php?doc=\($0)") }
+                    if !accept { Text("Accept to continue.").font(.caption).foregroundStyle(Theme.sub) }
+
+                    SocialSignIn(accept: accept, busy: $busy, error: $error)
+                    Text("or sign up with email").font(.footnote.weight(.semibold)).foregroundStyle(Theme.sub).frame(maxWidth: .infinity)
+
                     label("What should SIPO call you?")
                     TextField("A nickname is perfect", text: $nickname).textContentType(.nickname).fieldBox()
                     label("Email")
@@ -29,15 +40,6 @@ struct SignupView: View {
                         .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldBox()
                     label("Password")
                     SecureField("At least 8 characters", text: $password).textContentType(.newPassword).fieldBox()
-
-                    Toggle(isOn: $accept) {
-                        (Text("I accept the ") + Text("Terms").underline() + Text(" and ") + Text("Privacy Policy").underline() + Text("."))
-                            .font(.footnote).foregroundStyle(Theme.sub)
-                    }
-                    .toggleStyle(.switch)
-                    TermsDropDown { legal = api.url("legal.php?doc=\($0)") }
-
-                    if !error.isEmpty { Text(error).foregroundStyle(.red).font(.footnote) }
 
                     Button { Task { await create() } } label: {
                         HStack { if busy { ProgressView().tint(.white) }; Text("Create account").font(.body.weight(.heavy)) }
@@ -53,6 +55,7 @@ struct SignupView: View {
             .background(Color(hex: 0xFFF3E3).ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .navigationBarTitleDisplayMode(.inline)
+            .alert("Sign up did not finish", isPresented: Binding(get: { !error.isEmpty }, set: { if !$0 { error = "" } })) { Button("OK") {} } message: { Text(error) }
             .sheet(item: $legal) { SafariSheet(url: $0) }
         }
     }
