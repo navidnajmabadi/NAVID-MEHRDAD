@@ -11,7 +11,7 @@ $claims = rrp_apple_identity_verify((string) ($d['identity_token'] ?? ''));
 if (!$claims) {
     rrp_json(['ok' => false, 'error' => 'Apple sign-in could not be checked. Please try again.'], 401);
 }
-$r = rrp_apple_login_or_create($claims, (string) ($d['name'] ?? ''));
+$r = rrp_apple_login_or_create($claims, (string) ($d['name'] ?? ''), !empty($d['accept_terms']));
 if (empty($r['ok'])) {
     rrp_json(['ok' => false, 'error' => $r['error'] ?? 'Apple sign-in failed.'], 400);
 }

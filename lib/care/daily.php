@@ -119,26 +119,26 @@ function rrp_bath_summary(array $owner, array $pet, bool $withWeather = true): a
     }
     if (!$learning && $usual['pee'] > 0 && $hour >= 12 && $t['pee'] >= max(3, 2 * $usual['pee'])) {
         $signals[] = ['key' => 'more_pee', 'level' => 'watch', 'text' => 'Peeing much more than usual today'
-            . ($hot ? ' — it is hot, so more drinking is expected; keep water out and watch.' : '. Watch thirst; if it continues, mention it to the vet.')];
+            . ($hot ? ' — it is hot, so more drinking is expected. If it continues, tell the vet.' : '. If it continues, tell the vet.')];
     }
     if (!$learning && $usual['pee'] >= 2 && $hour >= 18 && $t['pee'] === 0 && $past) {
         $signals[] = ['key' => 'no_pee_logged', 'level' => 'watch', 'text' => 'No pee logged today yet.'];
     }
     $last3 = array_slice(array_values($days), -3);
     if (count(array_filter($last3, static fn($d) => $d['diarrhea'] > 0)) >= 2) {
-        $signals[] = ['key' => 'diarrhea', 'level' => 'vet', 'text' => 'Diarrhoea on 2 of the last 3 days — worth calling the vet.'];
+        $signals[] = ['key' => 'diarrhea', 'level' => 'vet', 'text' => 'Diarrhoea on 2 of the last 3 days — call the vet.'];
     }
     if (array_sum(array_column(array_slice(array_values($days), -2), 'blood')) > 0) {
         $signals[] = ['key' => 'blood', 'level' => 'vet', 'text' => 'Blood seen in the last 2 days — call the vet.'];
     }
     if ($usual['poop'] >= 1 && $lastPoopHours !== null && $lastPoopHours >= 72) {
-        $signals[] = ['key' => 'no_poop', 'level' => 'vet', 'text' => 'No poop logged for 3+ days.'];
+        $signals[] = ['key' => 'no_poop', 'level' => 'vet', 'text' => 'No poop logged for 3+ days — call the vet.'];
     }
     if ($t['accident'] >= 2) {
         $signals[] = ['key' => 'accidents', 'level' => 'watch', 'text' => 'Two or more accidents today — stress, a change at home, or a urinary problem can cause this.'];
     }
     if ($t['vomit'] >= 2) {
-        $signals[] = ['key' => 'vomit', 'level' => 'vet', 'text' => 'Vomited more than once today — call the vet if it continues or the pet is lethargic.'];
+        $signals[] = ['key' => 'vomit', 'level' => 'vet', 'text' => 'Vomited more than once today — call the vet.'];
     }
 
     return [
