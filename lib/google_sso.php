@@ -153,6 +153,9 @@ function rrp_google_login_or_create(string $sub, string $email, string $name): a
         rrp_auth_start_owner_session((int) $owner['id'], true);
         return ['ok' => true, 'new' => false];
     }
+    if (empty($_SESSION['google_terms'])) {
+        return ['ok' => false, 'error' => 'Please accept the Terms and Privacy Policy first, then continue with Google.'];
+    }
     // New owner: Free plan, unusable random password (they can set one with "Forgot password").
     $nick = trim(preg_replace('/\s+/u', ' ', $name) ?? '') ?: ucfirst(strtok($email, '@') ?: 'Friend');
     $nick = mb_substr($nick, 0, 60);
@@ -176,7 +179,7 @@ function rrp_google_login_or_create(string $sub, string $email, string $name): a
 }
 
 /** "Continue with Google" button (Google's sign-in button style). Prints nothing until configured. */
-function rrp_google_button(string $next = '', string $label = 'Continue with Google', bool $termsNote = false): void
+function rrp_google_button(string $next = '', string $label = 'Continue with Google'): void
 {
     if (!rrp_google_configured()) {
         return;
@@ -187,7 +190,6 @@ function rrp_google_button(string $next = '', string $label = 'Continue with Goo
   <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.7 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
   <span><?= rrp_h($label) ?></span>
 </a>
-<?php if ($termsNote): ?><p class="meta sso-terms">By continuing with Google you accept the <a class="link" href="legal.php">Terms and Privacy Policy</a>.</p><?php endif; ?>
 <div class="or-line"><span>or</span></div>
 <?php
 }

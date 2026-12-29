@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/bootstrap.php';
 require_once __DIR__ . '/lib/layout.php';
+require_once __DIR__ . '/lib/legal_text.php';
 
 try {
     if (rrp_current_owner()) {
@@ -48,9 +49,11 @@ rrp_app_start(['nav' => false, 'auth' => true]);
 
 <?php if ($error): ?><div class="flash flash-error" role="alert"><?= rrp_h($error) ?></div><?php endif; ?>
 
-<div class="auth-form sso"><?php rrp_google_button('', 'Sign up with Google', true); ?></div>
+<?php rrp_terms_box('signup-form', !empty($_POST['accept_terms'])); ?>
 
-<form method="post" class="auth-form" novalidate>
+<div class="auth-form sso"><?php rrp_google_button('', 'Sign up with Google'); ?></div>
+
+<form method="post" class="auth-form" id="signup-form" novalidate>
   <input type="hidden" name="csrf" value="<?= rrp_h(rrp_csrf_token()) ?>" />
   <input type="hidden" name="timezone" id="tz" value="" />
   <div class="field">
@@ -66,10 +69,6 @@ rrp_app_start(['nav' => false, 'auth' => true]);
     <div class="in"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" /></div>
     <small>At least 8 characters.</small>
   </div>
-  <label class="checkrow" style="align-items:flex-start;font-size:13px;color:var(--sub)">
-    <input type="checkbox" name="accept_terms" value="1" required <?= !empty($_POST['accept_terms']) ? 'checked' : '' ?> />
-    <span>I accept the <a class="link" href="legal.php?doc=terms">Terms</a> and <a class="link" href="legal.php?doc=privacy">Privacy Policy</a>.</span>
-  </label>
   <button class="btn primary" type="submit">Create account</button>
   <p class="sub" style="font-size:14px;text-align:center;margin-top:6px">
     Already have an account? <a class="link" href="login.php">Log in</a>

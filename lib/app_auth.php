@@ -117,7 +117,7 @@ function rrp_apple_identity_verify(string $jwt): ?array
 }
 
 /** Sign in (or create the account) from a verified Apple token. @return array{ok:bool, error?:string, new?:bool} */
-function rrp_apple_login_or_create(array $claims, string $name): array
+function rrp_apple_login_or_create(array $claims, string $name, bool $acceptedTerms): array
 {
     $db = rrp_db();
     $sub = substr((string) $claims['sub'], 0, 64);
@@ -143,6 +143,9 @@ function rrp_apple_login_or_create(array $claims, string $name): array
         }
         rrp_auth_start_owner_session((int) $owner['id'], true);
         return ['ok' => true, 'new' => false];
+    }
+    if (!$acceptedTerms) {
+        return ['ok' => false, 'error' => 'Accept the Terms and Privacy Policy to continue.'];
     }
     if ($email === '') {
         return ['ok' => false, 'error' => 'Apple did not share an email. Please sign in with email instead.'];

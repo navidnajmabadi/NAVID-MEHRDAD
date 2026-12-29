@@ -56,7 +56,7 @@ function rrp_watch_check(array $owner, array $pet): ?array
             $to = rrp_fmt_weight((float) $last['kg'], $owner);
             $pct = (int) round(abs($chg) * 100);
             $text = $chg > 0
-                ? "{$name}'s weight went from {$from} to {$to} in about " . max(1, (int) round($days / 7)) . " weeks (+{$pct}%). A little less food or an extra walk can help. Is this planned? If not, mention it to the vet."
+                ? "{$name}'s weight went from {$from} to {$to} in about " . max(1, (int) round($days / 7)) . " weeks (+{$pct}%). Is this planned? If not, please let your vet check it."
                 : "{$name}'s weight went from {$from} to {$to} in about " . max(1, (int) round($days / 7)) . " weeks (−{$pct}%). If this is not planned, please let your vet know. Is {$name} eating and drinking as usual?";
             return ['key' => 'weight', 'text' => $text, 'mascot' => 'concerned'];
         }
@@ -70,7 +70,7 @@ function rrp_watch_check(array $owner, array $pet): ?array
         $logged->execute([$pid, $local->modify('-7 days')->format('Y-m-d'), $local->format('Y-m-d')]);
         if ($f['percent'] !== null && $f['meals'] > 0 && $f['percent'] < 60 && (int) $logged->fetchColumn() >= 3) {
             return ['key' => 'calories', 'mascot' => 'concerned',
-                'text' => "{$name} has had about {$f['percent']}% of today's calories ({$f['eaten_kcal']} of {$f['target_kcal']} kcal). If that is usual for today, no worries. If {$name} is eating less than normal, offer a small extra meal, and call the vet if it lasts more than a day."];
+                'text' => "{$name} has had about {$f['percent']}% of today's calories ({$f['eaten_kcal']} of {$f['target_kcal']} kcal). If that is usual for today, no worries. If {$name} is eating less than normal, please call your vet."];
         }
     }
 

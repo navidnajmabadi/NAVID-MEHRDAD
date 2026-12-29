@@ -946,7 +946,6 @@ button:disabled,a[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .google-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .or-line{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.12em}
 .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
-.sso-terms{margin:8px 0 0;text-align:center;font-size:12px}
 
 /* ===== Sign-in pages (Log in, Create account, Forgot / Reset password) =====
    Phone: one centred card. Computer: Si Blue brand panel on the left, form card on the right. */

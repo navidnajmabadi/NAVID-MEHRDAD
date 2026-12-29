@@ -35,10 +35,7 @@ struct SignupView: View {
                             .font(.footnote).foregroundStyle(Theme.sub)
                     }
                     .toggleStyle(.switch)
-                    HStack(spacing: 16) {
-                        Button("Read the Terms") { legal = api.url("legal.php?doc=terms") }
-                        Button("Read the Privacy Policy") { legal = api.url("legal.php?doc=privacy") }
-                    }.font(.footnote.weight(.semibold))
+                    TermsDropDown { legal = api.url("legal.php?doc=\($0)") }
 
                     if !error.isEmpty { Text(error).foregroundStyle(.red).font(.footnote) }
 

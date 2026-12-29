@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/bootstrap.php';
 require_once __DIR__ . '/lib/layout.php';
+require_once __DIR__ . '/lib/legal_text.php';
 
 try {
     if (rrp_current_owner()) {
@@ -49,13 +50,7 @@ rrp_app_start(['nav' => false, 'auth' => true]);
 <?php rrp_render_flash(); ?>
 <?php if ($error): ?><div class="flash flash-error" role="alert"><?= rrp_h($error) ?></div><?php endif; ?>
 
-<div class="auth-form login-terms">
-<label class="checkrow" style="align-items:flex-start;font-size:14px;color:var(--text)">
-  <input type="checkbox" name="accept_terms" value="1" form="login-form" id="acceptTerms" required <?= !empty($_POST['accept_terms']) ? 'checked' : '' ?> />
-  <span>I accept the <a class="link" href="legal.php?doc=terms">Terms</a> and <a class="link" href="legal.php?doc=privacy">Privacy Policy</a>.</span>
-</label>
-<p class="meta" id="termsMsg" role="alert" hidden style="color:#B4232A;font-size:13px;margin:4px 0 0">Please tick the box to accept the Terms and Privacy Policy first.</p>
-</div>
+<?php rrp_terms_box('login-form', !empty($_POST['accept_terms'])); ?>
 
 <div class="auth-form sso"><?php rrp_google_button(!empty($_GET['next']) ? $next : ''); ?></div>
 
@@ -91,11 +86,6 @@ rrp_app_start(['nav' => false, 'auth' => true]);
 <script>
 (function(){
   var peek=document.getElementById('peek');
-  var terms=document.getElementById('acceptTerms'), tmsg=document.getElementById('termsMsg');
-  function needTerms(e){ if(terms&&!terms.checked){ e.preventDefault(); if(tmsg){tmsg.hidden=false;} terms.focus(); return true; } return false; }
-  var lf=document.getElementById('login-form'); if(lf){ lf.addEventListener('submit', needTerms); }
-  document.querySelectorAll('.google-btn').forEach(function(a){ a.addEventListener('click', function(e){ if(needTerms(e)) return; var u=a.getAttribute('href'); a.setAttribute('href', u + (u.indexOf('?')<0?'?':'&') + 'terms=1'); }); });
-  if(terms){ terms.addEventListener('change', function(){ if(terms.checked&&tmsg){tmsg.hidden=true;} }); }
   var pass=document.getElementById('password');
   if(peek&&pass){peek.addEventListener('click',function(){pass.type=pass.type==='password'?'text':'password';});}
 })();

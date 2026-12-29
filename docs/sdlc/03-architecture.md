@@ -70,7 +70,7 @@ message in
   → labs intercept        (file uploads)
   → learn intercept       (answers to SIPO's learning questions)
   → model call            (OpenAI chat with tools; at most 3 tool rounds)
-        system prompt = core prompt (versioned, editable by NAKI) + pet card + memory facts + summary + live context
+        system prompt = core prompt (versioned, editable by NAKI) + pet card + memory facts + summary + live context + fixed health rule (last)
                         (local time, weather, units) + only the blocks this message needs
   → guards                (button guard, greeting fix, false "Done" fix, reminder-time check, yes-confirmation)
   → store reply, score it (si_request_log, si_brain_scores), offer next setup question

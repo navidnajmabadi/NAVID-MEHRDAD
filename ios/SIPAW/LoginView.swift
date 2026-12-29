@@ -36,10 +36,7 @@ struct LoginView: View {
                             .font(.footnote).foregroundStyle(Theme.text)
                     }
                     .toggleStyle(.switch)
-                    HStack(spacing: 16) {
-                        Button("Read the Terms") { legal = api.url("legal.php?doc=terms") }
-                        Button("Read the Privacy Policy") { legal = api.url("legal.php?doc=privacy") }
-                    }.font(.footnote.weight(.semibold))
+                    TermsDropDown { legal = api.url("legal.php?doc=\($0)") }
                     if !accept { Text("Accept to continue.").font(.caption).foregroundStyle(Theme.sub) }
                 }
                 .padding(.top, 8)
@@ -143,5 +140,36 @@ struct LoginView: View {
             // The number says why (1000: the build has no Sign in with Apple permission, or the device has no Apple Account).
             if (e as? ASAuthorizationError)?.code != .canceled { error = "Apple sign-in did not finish (code \((e as NSError).code)). Please try again, or use Google or email." }
         }
+    }
+}
+
+/// The points of the Terms that matter most, one tap away on log in and sign up; `open` shows the full text ("terms" or "privacy").
+/// Keep the points the same as "In short" in lib/legal_text.php.
+struct TermsDropDown: View {
+    let open: (String) -> Void
+    @State private var expanded = false
+    private let points = [
+        "SIPO and SIPAW are AI and can make mistakes. Answers can be wrong or incomplete.",
+        "SIPAW is not a veterinarian. SIPO can only say what may be behind a problem. It does not give cures, treatments or medicine. For any health problem, go to your vet. In an emergency, call your vet or an emergency clinic now.",
+        "You are responsible for your pet’s care and for the decisions you make. We are not responsible for what happens because of something SIPO or SIPAW said, as far as the law allows.",
+    ]
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(points, id: \.self) { p in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { Text("•"); Text(p).fixedSize(horizontal: false, vertical: true) }
+                }
+                Button("Read the full Terms") { open("terms") }.fontWeight(.semibold).frame(minHeight: 44)
+                Button("Read the Privacy Policy") { open("privacy") }.fontWeight(.semibold).frame(minHeight: 44)
+            }
+            .font(.footnote).foregroundStyle(Theme.text)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+        } label: {
+            Text("Read the Terms").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text).frame(minHeight: 32)
+        }
+        .tint(Theme.blue)
+        .padding(.horizontal, 14).padding(.vertical, 6)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
     }
 }
